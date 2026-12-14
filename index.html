@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05070e">
+<title>STARFALL GALAXY SHOOTER V4.0 – SYMPHONY & 15 MODES</title>
+<style>
+:root {
+  --bg: #05070e; --gold: #fbbf24; --gold-hi: #fde047; --gold-bd: rgba(251, 191, 36, 0.42);
+  --cyan: #38bdf8; --crystal: #c084fc; --token: #fb7185;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #020308; color: #f1f5f9; display: flex; justify-content: center; align-items: center; }
+#app-shell { position: relative; width: 100%; height: 100%; max-width: 560px; max-height: 100dvh; background: radial-gradient(circle at 50% 35%, #131c3a 0%, #05070e 100%); border-left: 1px solid var(--gold-bd); border-right: 1px solid var(--gold-bd); box-shadow: 0 0 60px rgba(0,0,0,0.95), 0 0 28px rgba(251,191,36,0.14); overflow: hidden; display: flex; flex-direction: column; }
+#gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; z-index: 1; }
+
+.card { background: linear-gradient(150deg, rgba(22,30,54,0.95), rgba(9,13,27,0.96)); border: 1px solid rgba(251,191,36,0.25); border-radius: 12px; padding: 10px 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
+.card.active-border { border-color: var(--gold); box-shadow: 0 0 14px rgba(251,191,36,0.28); }
+.btn { border: 1px solid rgba(56,189,248,0.65); background: linear-gradient(145deg, rgba(14,116,144,0.88), rgba(15,23,42,0.96)); color: #f8fafc; font-weight: 700; border-radius: 10px; padding: 7px 11px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: transform 0.08s, filter 0.12s; }
+.btn:hover:not(:disabled) { filter: brightness(1.14); }
+.btn:active:not(:disabled) { transform: scale(0.95); }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; border-color: #475569; }
+.btn-gold { background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #b45309 100%); border: 1px solid #fef08a; color: #090d16; font-weight: 900; box-shadow: 0 4px 14px rgba(245,158,11,0.38); }
+.btn-vip { background: linear-gradient(135deg, #c084fc 0%, #9333ea 55%, #581c87 100%); border: 1px solid #f3e8ff; color: #fff; font-weight: 800; }
+.btn-danger { background: linear-gradient(135deg, #f43f5e, #881337); border-color: #fda4af; color: #fff; }
+.btn-success { background: linear-gradient(135deg, #10b981, #065f46); border-color: #6ee7b7; color: #fff; }
+
+.rar-Common { color: #cbd5e1; border-color: #64748b; } .rar-Rare { color: #38bdf8; border-color: #0284c7; }
+.rar-Epic { color: #c084fc; border-color: #9333ea; } .rar-Legendary { color: #fbbf24; border-color: #d97706; }
+.rar-Mythic { color: #fb7185; border-color: #e11d48; } .rar-Supreme { color: #fde047; border-color: #fde047; text-shadow: 0 0 8px rgba(253,224,71,0.75); }
+
+.layer { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; padding: calc(8px + var(--safe-t)) calc(10px + var(--safe-r)) calc(8px + var(--safe-b)) calc(10px + var(--safe-l)); }
+.hidden { display: none !important; }
+
+#lobby-top { display: flex; flex-direction: column; gap: 6px; z-index: 12; }
+.pilot-strip { display: flex; justify-content: space-between; align-items: center; background: rgba(7,11,23,0.9); border: 1px solid var(--gold-bd); border-radius: 11px; padding: 6px 10px; font-size: 12px; }
+.curr-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.curr-box { background: rgba(7,11,23,0.92); border: 1px solid rgba(251,191,36,0.34); border-radius: 9px; padding: 5px 7px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; }
+.plus-mini { width: 20px; height: 20px; border-radius: 6px; border: none; background: linear-gradient(135deg, #fde047, #d97706); color: #090d16; font-weight: 900; font-size: 12px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+#lobby-mid { flex: 1; display: flex; justify-content: space-between; align-items: center; position: relative; min-height: 0; margin: 6px 0; }
+.side-rail { display: flex; flex-direction: column; justify-content: center; gap: 8px; z-index: 12; width: 64px; flex-shrink: 0; }
+.rail-btn { position: relative; background: linear-gradient(165deg, rgba(22,31,58,0.95), rgba(8,12,24,0.97)); border: 1px solid rgba(251,191,36,0.38); border-radius: 13px; padding: 7px 4px; color: #f8fafc; font-size: 10px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.58); transition: transform 0.08s, border-color 0.12s; text-align: center; }
+.rail-btn:hover { border-color: var(--gold-hi); }
+.rail-btn:active { transform: scale(0.92); }
+.rail-ico { font-size: 19px; line-height: 1.05; }
+.rail-sub { font-size: 9px; color: #fde047; font-weight: 700; }
+.badge-bang { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; border-radius: 99px; background: #f43f5e; color: #fff; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; padding: 0 4px; box-shadow: 0 0 6px #f43f5e; }
+
+.center-stage { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; pointer-events: none; padding: 4px 6px; min-width: 0; }
+.stage-header { text-align: center; background: rgba(7,11,23,0.82); border: 1px solid rgba(251,191,36,0.32); border-radius: 11px; padding: 5px 12px; }
+#shipStageTap { width: 138px; height: 138px; pointer-events: auto; cursor: pointer; filter: drop-shadow(0 0 18px rgba(251,191,36,0.45)); }
+.stage-ship-pill { pointer-events: auto; cursor: pointer; background: rgba(9,14,30,0.92); border: 1px solid var(--gold-bd); border-radius: 999px; padding: 5px 14px; font-size: 11px; font-weight: 800; color: #fde047; }
+
+#lobby-bottom { display: flex; flex-direction: column; gap: 7px; z-index: 12; }
+.launch-row { display: flex; gap: 7px; align-items: stretch; }
+.mode-pill { background: rgba(9,14,30,0.94); border: 1px solid var(--gold-bd); border-radius: 12px; padding: 4px 11px; color: #38bdf8; font-size: 10px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 96px; }
+.launch-cta { flex: 1; padding: 12px 16px; font-size: 14px; letter-spacing: 0.6px; border-radius: 13px; }
+.dock-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.dock-btn { background: linear-gradient(160deg, rgba(20,29,54,0.95), rgba(9,13,26,0.97)); border: 1px solid rgba(251,191,36,0.32); border-radius: 11px; padding: 7px 3px; color: #f8fafc; font-size: 10px; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+.dock-btn:hover { border-color: var(--gold); }
+.dock-btn:active { transform: scale(0.94); }
+
+@media (min-width: 768px), (orientation: landscape) and (min-width: 640px) {
+  #app-shell { max-width: 740px; border-radius: 18px; border: 1px solid var(--gold-bd); }
+  .layer { padding: 14px 18px; }
+  .pilot-strip { padding: 9px 14px; font-size: 14px; border-radius: 13px; }
+  .curr-grid { gap: 8px; } .curr-box { padding: 8px 11px; font-size: 13px; border-radius: 11px; }
+  .plus-mini { width: 24px; height: 24px; font-size: 14px; border-radius: 7px; }
+  .side-rail { width: 88px; gap: 10px; } .rail-btn { padding: 10px 6px; border-radius: 15px; font-size: 12px; gap: 3px; }
+  .rail-ico { font-size: 24px; } .rail-sub { font-size: 10px; }
+  .stage-header { padding: 7px 18px; border-radius: 13px; }
+  #shipStageTap { width: 196px; height: 196px; } .stage-ship-pill { padding: 7px 18px; font-size: 13px; }
+  .mode-pill { min-width: 124px; padding: 6px 14px; border-radius: 13px; }
+  .launch-cta { padding: 15px 20px; font-size: 17px; border-radius: 15px; }
+  .dock-5 { gap: 8px; } .dock-btn { padding: 10px 6px; font-size: 12px; border-radius: 13px; gap: 4px; }
+  .modal-layer { padding: 16px 22px; } .modal-title { font-size: 16px; }
+  .btn { padding: 9px 14px; font-size: 13px; border-radius: 11px; }
+  .skill-slot { width: 66px; height: 66px; border-radius: 15px; }
+}
+
+.modal-layer { position: absolute; inset: 0; z-index: 30; background: rgba(4,6,15,0.96); backdrop-filter: blur(14px); display: flex; flex-direction: column; padding: calc(10px + var(--safe-t)) calc(12px + var(--safe-r)) calc(10px + var(--safe-b)) calc(12px + var(--safe-l)); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 7px; border-bottom: 1px solid var(--gold-bd); margin-bottom: 6px; gap: 6px; }
+.modal-title { font-size: 13px; font-weight: 900; color: var(--gold); letter-spacing: 0.6px; text-transform: uppercase; }
+.modal-curr-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 7px; background: rgba(7,10,21,0.92); border: 1px solid rgba(251,191,36,0.28); border-radius: 8px; padding: 5px 6px; font-size: 10px; font-weight: 800; text-align: center; }
+.tab-row { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; scrollbar-width: none; }
+.tab-row::-webkit-scrollbar { display: none; }
+.tab-chip { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(15,23,42,0.9); border: 1px solid rgba(100,116,139,0.4); color: #94a3b8; white-space: nowrap; cursor: pointer; }
+.tab-chip.active { background: rgba(251,191,36,0.22); border-color: var(--gold); color: #fde047; }
+.scroll-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px; }
+.scroll-body::-webkit-scrollbar { width: 4px; } .scroll-body::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+
+.bar-bg { width: 100%; height: 6px; background: rgba(15,23,42,0.92); border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; transition: width 0.14s ease; }
+
+#hud-layer { z-index: 15; pointer-events: none; justify-content: space-between; }
+.hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+.hud-box { background: rgba(6,10,22,0.85); border: 1px solid rgba(251,191,36,0.34); border-radius: 10px; padding: 6px 8px; }
+.skill-dock { display: flex; justify-content: center; gap: 12px; padding-bottom: 4px; }
+.skill-slot { pointer-events: auto; width: 54px; height: 54px; border-radius: 13px; background: rgba(9,14,30,0.92); border: 2px solid var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; cursor: pointer; }
+.skill-slot:active { transform: scale(0.92); }
+.skill-cd-mask { position: absolute; inset: 0; background: rgba(2,6,23,0.88); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: #fde047; }
+
+#wave-banner { position: absolute; top: 27%; left: 50%; transform: translate(-50%, -50%); z-index: 18; pointer-events: none; text-align: center; padding: 9px 22px; border-radius: 12px; background: linear-gradient(90deg, transparent, rgba(251,191,36,0.28), transparent); border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
+#toast-box { position: absolute; top: calc(56px + var(--safe-t)); left: 50%; transform: translateX(-50%); z-index: 70; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 92%; }
+.toast-item { background: rgba(9,13,28,0.97); border: 1px solid var(--gold); color: #f8fafc; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; box-shadow: 0 6px 20px rgba(0,0,0,0.75); }
+
+input.vip-input, textarea.json-box { width: 100%; background: #030611; color: #fde047; border: 1px solid rgba(251,191,36,0.45); border-radius: 9px; padding: 9px; font-size: 13px; font-weight: 800; user-select: text; -webkit-user-select: text; outline: none; }
+textarea.json-box { height: 80px; font-family: monospace; font-size: 11px; font-weight: 400; color: #38bdf8; resize: none; }
+.spin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+.spin-cell { background: rgba(15,22,42,0.95); border: 1px solid rgba(251,191,36,0.25); border-radius: 10px; padding: 9px 5px; text-align: center; font-size: 11px; font-weight: 800; transition: transform 0.08s, border-color 0.08s; }
+.spin-cell.lit { border-color: #fde047; background: rgba(251,191,36,0.28); transform: scale(1.04); box-shadow: 0 0 12px rgba(253,224,71,0.5); }
+</style>
+</head>
+<body>
+<div id="app-shell">
+  <canvas id="gameCanvas"></canvas>
+  <div id="toast-box"></div>
+
+  <div id="wave-banner" class="hidden">
+    <div id="wave-banner-sub" style="font-size:10px;font-weight:800;color:#fde047;letter-spacing:2px;">CHUẨN BỊ</div>
+    <div id="wave-banner-title" style="font-size:19px;font-weight:900;color:#fff;">WAVE 1</div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud-layer" class="layer hidden">
+    <div>
+      <div class="hud-top">
+        <div class="hud-box" style="width:42%;">
+          <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;margin-bottom:2px;">
+            <span style="color:#fb7185;">HP <span id="hud-lives-tag" style="color:#fde047;"></span></span><span id="hud-hp-val">100/100</span>
+          </div>
+          <div class="bar-bg"><div id="hud-hp-bar" class="bar-fill" style="width:100%;background:linear-gradient(90deg,#e11d48,#fb7185);"></div></div>
+          <div style="margin-top:4px;">
+            <div style="display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:#38bdf8;margin-bottom:2px;">
+              <span>GIÁP</span><span id="hud-shield-val">0</span>
+            </div>
+            <div class="bar-bg" style="height:4px;"><div id="hud-shield-bar" class="bar-fill" style="width:100%;background:#38bdf8;"></div></div>
+          </div>
+        </div>
+
+        <div class="hud-box" style="text-align:center;min-width:104px;">
+          <div id="hud-mode-tag" style="font-size:9px;font-weight:800;color:#fbbf24;">CLASSIC</div>
+          <div id="hud-wave-val" style="font-size:12px;font-weight:900;color:#fff;">MÀN 1 - W1</div>
+          <div id="hud-score-val" style="font-size:10px;font-weight:700;color:#38bdf8;">0 PTS</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <button id="btn-pause" class="btn" style="pointer-events:auto;padding:6px 10px;font-size:12px;">❚❚</button>
+          <div class="hud-box" style="padding:3px 7px;font-size:10px;font-weight:800;color:#fde047;">🪙 <span id="hud-gold-val">0</span></div>
+        </div>
+      </div>
+
+      <div id="chaos-hud" class="hud-box hidden" style="margin-top:4px;text-align:center;border-color:#c084fc;padding:4px 8px;font-size:10px;font-weight:800;color:#e879f9;">🌀 HIỆU ỨNG: ---</div>
+
+      <div id="training-hud" class="hud-box hidden" style="margin-top:5px;display:flex;justify-content:space-between;align-items:center;border-color:#2dd4bf;">
+        <div style="font-size:11px;font-weight:800;color:#2dd4bf;">DPS: <span id="train-dps" style="color:#fff;">0</span> | TỔNG: <span id="train-total" style="color:#fde047;">0</span></div>
+        <button id="btn-reset-dps" class="btn" style="pointer-events:auto;padding:3px 8px;font-size:10px;">Đặt lại</button>
+      </div>
+
+      <div id="boss-hud" class="hud-box hidden" style="margin-top:5px;border-color:#f43f5e;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;margin-bottom:2px;">
+          <span id="boss-hud-name" style="color:#fb7185;">BOSS</span>
+          <span id="boss-hud-phase" style="font-size:9px;background:#881337;padding:1px 6px;border-radius:4px;color:#fecdd3;">PHASE 1</span>
+          <span id="boss-hud-hp">100%</span>
+        </div>
+        <div id="boss-hud-skill" style="font-size:9px;font-weight:800;color:#fde047;margin-bottom:3px;">Tuyệt kỹ: ---</div>
+        <div class="bar-bg" style="height:7px;"><div id="boss-hud-bar" class="bar-fill" style="width:100%;background:linear-gradient(90deg,#be123c,#f43f5e,#fde047);"></div></div>
+      </div>
+    </div>
+
+    <div class="skill-dock">
+      <div id="hud-skill-0" class="skill-slot" data-slot="0"><div id="hud-skill-cd-0" class="skill-cd-mask hidden">15s</div><div id="hud-skill-ico-0" style="font-size:19px;">🛡️</div><div id="hud-skill-lbl-0" style="font-size:8px;font-weight:800;color:#fde047;">[1] KHIÊN</div></div>
+      <div id="hud-skill-1" class="skill-slot" data-slot="1" style="border-color:#f43f5e;"><div id="hud-skill-cd-1" class="skill-cd-mask hidden">20s</div><div id="hud-skill-ico-1" style="font-size:19px;">⚡</div><div id="hud-skill-lbl-1" style="font-size:8px;font-weight:800;color:#fecdd3;">[2] LASER</div></div>
+      <div id="hud-skill-2" class="skill-slot" data-slot="2" style="border-color:#34d399;"><div id="hud-skill-cd-2" class="skill-cd-mask hidden">18s</div><div id="hud-skill-ico-2" style="font-size:19px;">🛸</div><div id="hud-skill-lbl-2" style="font-size:8px;font-weight:800;color:#a7f3d0;">[3] DRONE</div></div>
+    </div>
+  </div>
+
+  <!-- 3-ZONE ARCADE LOBBY -->
+  <div id="menu-layer" class="layer">
+    <div id="lobby-top">
+      <div class="pilot-strip">
+        <div><b style="color:#fde047;">👑 VIP PILOT</b> • Lực chiến: <b id="lobby-power" style="color:#38bdf8;">0</b></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span id="fps-indicator" style="font-size:10px;color:#34d399;font-weight:700;">60 FPS</span>
+          <button id="btn-quick-mute" class="plus-mini" style="width:24px;height:24px;font-size:12px;" title="Bật/Tắt Âm">🔊</button>
+          <button class="plus-mini" style="width:24px;height:24px;font-size:12px;" data-open="modal-settings" title="Cài đặt">⚙</button>
+        </div>
+      </div>
+      <div class="curr-grid">
+        <div class="curr-box"><span style="color:var(--gold);">🪙 <span id="val-gold">0</span></span><button class="plus-mini" data-open="modal-shop">+</button></div>
+        <div class="curr-box"><span style="color:var(--cyan);">💎 <span id="val-diamond">0</span></span><button class="plus-mini" data-open="modal-shop">+</button></div>
+        <div class="curr-box"><span style="color:var(--crystal);">🔮 <span id="val-crystal">0</span></span><button class="plus-mini" data-open="modal-shop">+</button></div>
+        <div class="curr-box"><span style="color:var(--token);">🎖️ <span id="val-token">0</span></span><button class="plus-mini" data-open="modal-shop">+</button></div>
+      </div>
+    </div>
+
+    <div id="lobby-mid">
+      <div class="side-rail">
+        <button class="rail-btn" data-open="modal-shop"><span class="rail-ico">🛒</span><span>SHOP</span><span class="rail-sub">VIP</span></button>
+        <button class="rail-btn" data-open="modal-events"><span class="rail-ico">🔥</span><span>SỰ KIỆN</span><span class="rail-sub">VIP</span></button>
+        <button class="rail-btn" data-open="modal-spin"><span class="rail-ico">🎰</span><span>VÒNG QUAY</span><span id="rail-spin-tag" class="rail-sub">FREE</span></button>
+        <button class="rail-btn" id="rail-checkin-btn"><span class="rail-ico">👑</span><span>ĐIỂM DANH</span><span id="badge-checkin" class="badge-bang hidden">!</span></button>
+        <button class="rail-btn" data-open="modal-giftcode"><span class="rail-ico">🎁</span><span>GIFTCODE</span><span class="rail-sub">10 MÃ</span></button>
+      </div>
+
+      <div class="center-stage">
+        <div class="stage-header">
+          <div style="font-size:9px;font-weight:800;color:#fbbf24;letter-spacing:1.2px;">STARFALL V4.0 • 15 MODES</div>
+          <div style="font-size:11px;font-weight:800;color:#fff;">Màn <b id="menu-camp-stage" style="color:#fde047;">1/100</b> • Kỷ lục: <b id="menu-highscore" style="color:#38bdf8;">0</b></div>
+        </div>
+        <canvas id="shipStageTap" width="140" height="140" title="Chạm đổi nhanh phi thuyền"></canvas>
+        <div class="stage-ship-pill" id="menu-ship-pill">VIPER LV.1 • ↺ Đổi tàu</div>
+      </div>
+
+      <div class="side-rail">
+        <button class="rail-btn" data-open="modal-missions"><span class="rail-ico">📜</span><span>NHIỆM VỤ</span><span id="badge-missions" class="badge-bang hidden">!</span></button>
+        <button class="rail-btn" data-open="modal-achievements"><span class="rail-ico">🏆</span><span>THÀNH TỰU</span><span id="badge-ach" class="badge-bang hidden">!</span></button>
+        <button class="rail-btn" data-open="modal-bosses"><span class="rail-ico">👾</span><span>BOSS</span><span class="rail-sub">15 TRÙM</span></button>
+        <button class="rail-btn" data-open="modal-stats"><span class="rail-ico">📊</span><span>CHỈ SỐ</span><span class="rail-sub">15 MODE</span></button>
+        <button class="rail-btn" id="rail-training-btn"><span class="rail-ico">🎯</span><span>TẬP DPS</span><span class="rail-sub">FREE</span></button>
+      </div>
+    </div>
+
+    <div id="lobby-bottom">
+      <div class="launch-row">
+        <button class="mode-pill" data-open="modal-modes">
+          <span style="color:#fde047;font-size:9px;">15 CHẾ ĐỘ</span>
+          <span id="lobby-mode-name" style="color:#fff;font-size:11px;">CLASSIC</span>
+        </button>
+        <button id="btn-quick-play" class="btn btn-gold launch-cta">▶ XUẤT KÍCH (<span id="btn-stage-num">MÀN 1</span>)</button>
+      </div>
+      <div class="dock-5">
+        <button class="dock-btn" data-open="modal-hangar"><span style="font-size:15px;">🚀</span><span>KHO TÀU</span></button>
+        <button class="dock-btn" data-open="modal-weapons"><span style="font-size:15px;">🔫</span><span>VŨ KHÍ</span></button>
+        <button class="dock-btn" data-open="modal-equip"><span style="font-size:15px;">🛡️</span><span>TRANG BỊ</span></button>
+        <button class="dock-btn" data-open="modal-drones"><span style="font-size:15px;">🛸</span><span>DRONE</span></button>
+        <button class="dock-btn" data-open="modal-skills"><span style="font-size:15px;">⚡</span><span>KỸ NĂNG</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="dynamic-modal" class="modal-layer hidden">
+    <div class="modal-header">
+      <div id="dyn-modal-title" class="modal-title">TIÊU ĐỀ</div>
+      <button id="btn-close-dyn" class="btn btn-danger" style="padding:4px 10px;">✕</button>
+    </div>
+    <div class="modal-curr-bar">
+      <span style="color:var(--gold);">🪙 <span id="m-val-gold">0</span></span>
+      <span style="color:var(--cyan);">💎 <span id="m-val-diamond">0</span></span>
+      <span style="color:var(--crystal);">🔮 <span id="m-val-crystal">0</span></span>
+      <span style="color:var(--token);">🎖️ <span id="m-val-token">0</span></span>
+    </div>
+    <div id="dyn-modal-tabs" class="tab-row hidden"></div>
+    <div id="dyn-modal-body" class="scroll-body"></div>
+  </div>
+
+  <!-- PAUSE -->
+  <div id="pause-layer" class="modal-layer hidden" style="justify-content:center;align-items:center;">
+    <div class="card active-border" style="width:100%;max-width:310px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;">
+      <div style="font-size:18px;font-weight:900;color:var(--gold);">TẠM DỪNG</div>
+      <button id="btn-resume" class="btn btn-gold" style="padding:11px;">▶ TIẾP TỤC</button>
+      <button id="btn-restart-match" class="btn" style="padding:9px;">↻ CHƠI LẠI</button>
+      <button id="btn-exit-menu" class="btn btn-danger" style="padding:9px;">🏠 VỀ SẢNH</button>
+    </div>
+  </div>
+
+  <!-- END -->
+  <div id="end-layer" class="modal-layer hidden" style="justify-content:center;align-items:center;">
+    <div class="card active-border" style="width:100%;max-width:335px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:9px;">
+      <div id="end-tag" style="font-size:11px;font-weight:800;color:#fb7185;">KẾT THÚC</div>
+      <div id="end-title" style="font-size:20px;font-weight:900;color:#fff;">THẤT BẠI</div>
+      <div id="end-sub" style="font-size:11px;color:#fde047;"></div>
+      <div class="card" style="display:flex;flex-direction:column;gap:5px;font-size:12px;text-align:left;">
+        <div style="display:flex;justify-content:space-between;"><span style="color:#94a3b8;">Điểm số:</span><b id="end-score" style="color:#38bdf8;">0</b></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:#94a3b8;">Tiêu diệt / Wave:</span><b id="end-kills">0</b></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:#94a3b8;">Vàng nhận:</span><b id="end-gold" style="color:#fde047;">+0</b></div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.08);padding-top:4px;"><span style="color:#94a3b8;">Thưởng chế độ:</span><b id="end-bonus" style="color:#c084fc;">Không</b></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="btn-end-home" class="btn" style="padding:10px;">🏠 SẢNH</button>
+        <button id="btn-end-next" class="btn btn-gold" style="padding:10px;">▶ TIẾP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================= 1. VELVET SYMPHONY AUDIO ENGINE ================= */
+  class VelvetAudio {
+    constructor() { this.ctx = null; this.master = null; this.filter = null; this.volume = 0.6; this.muted = false; }
+    unlock() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.filter = this.ctx.createBiquadFilter();
+        this.filter.type = 'lowpass';
+        this.filter.frequency.value = 1850;
+        this.filter.Q.value = 0.9;
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.muted ? 0 : this.volume;
+        this.filter.connect(this.master);
+        this.master.connect(this.ctx.destination);
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    }
+    syncGain() { if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.03); }
+    voice(f0, f1, dur, type = 'sine', peak = 0.14, delay = 0, cutoff = 1850) {
+      if (this.muted || this.volume <= 0 || !this.ctx || !this.filter) return;
+      try {
+        const t0 = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), lp = this.ctx.createBiquadFilter();
+        osc.type = type; lp.type = 'lowpass'; lp.frequency.setValueAtTime(cutoff, t0);
+        osc.frequency.setValueAtTime(f0, t0);
+        if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(24, f1), t0 + dur);
+        g.gain.setValueAtTime(0.0005, t0);
+        g.gain.linearRampToValueAtTime(peak, t0 + Math.min(0.018, dur * 0.25));
+        g.gain.exponentialRampToValueAtTime(0.0005, t0 + dur);
+        osc.connect(lp); lp.connect(g); g.connect(this.filter);
+        osc.start(t0); osc.stop(t0 + dur + 0.02);
+      } catch (_) {}
+    }
+    shoot(style) {
+      if (style === 'missile') { this.voice(190, 72, 0.16, 'triangle', 0.11, 0, 950); this.voice(110, 48, 0.14, 'sine', 0.10, 0, 600); }
+      else if (style === 'plasma') { this.voice(540, 220, 0.13, 'sine', 0.10, 0, 1400); this.voice(810, 330, 0.11, 'triangle', 0.05, 0, 1600); }
+      else if (style === 'lightning') { this.voice(680, 290, 0.09, 'triangle', 0.08, 0, 1700); }
+      else { this.voice(460, 185, 0.085, 'sine', 0.085, 0, 1450); this.voice(690, 280, 0.06, 'triangle', 0.035, 0, 1600); }
+    }
+    boom(big = false) {
+      if (big) {
+        this.voice(115, 28, 0.52, 'sine', 0.26, 0, 420);
+        this.voice(165, 36, 0.44, 'triangle', 0.18, 0.02, 680);
+        this.voice(240, 55, 0.32, 'sine', 0.11, 0.05, 900);
+      } else {
+        this.voice(155, 42, 0.20, 'sine', 0.14, 0, 560);
+        this.voice(220, 65, 0.15, 'triangle', 0.08, 0.01, 820);
+      }
+    }
+    bossAlert() {
+      [130.8, 164.8, 196.0].forEach((f, i) => this.voice(f, f * 1.12, 0.42, 'triangle', 0.12, i * 0.12, 950));
+      this.voice(65.4, 55, 0.65, 'sine', 0.20, 0.05, 380);
+    }
+    skill() {
+      [392, 523.25, 659.25, 783.99].forEach((f, i) => this.voice(f, f * 1.18, 0.24, 'sine', 0.09, i * 0.045, 2100));
+    }
+    reward() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.voice(f, f * 1.02, 0.19, 'sine', 0.10, i * 0.055, 2400));
+    }
+    click() { this.voice(520, 680, 0.055, 'sine', 0.065, 0, 1800); }
+    win() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.voice(f, f * 1.03, 0.28, 'sine', 0.12, i * 0.09, 2400)); }
+    lose() { [392, 349.2, 293.7, 220].forEach((f, i) => this.voice(f, f * 0.9, 0.32, 'triangle', 0.11, i * 0.14, 900)); }
+  }
+  const sfx = new VelvetAudio();
+
+  /* ================= 2. 15 INDEPENDENT GAME MODES ================= */
+  const GAME_MODES = [
+    { id: 'classic', num: 1, name: 'Classic Mode', vi: 'Chiến Dịch', col: '#38bdf8', badge: '100 MÀN',
+      rules: 'Chia 100 màn chơi, mỗi màn 3-4 Wave và Boss cuối màn. Thắng mở khóa màn kế tiếp.',
+      winCond: 'Tiêu diệt toàn bộ Wave & Boss cuối màn.', loseCond: 'Phi thuyền hết HP.',
+      recLabel: d => `Màn cao nhất: ${d.bestStage || 1}/100` },
+    { id: 'survival', num: 2, name: 'Survival Mode', vi: 'Sinh Tồn', col: '#34d399', badge: 'VÔ HẠN',
+      rules: 'Quái tràn ra liên tục và mạnh lên mỗi 25 giây. Sống sót càng lâu thưởng càng lớn.',
+      winCond: 'Chinh phục kỷ lục thời gian sinh tồn.', loseCond: 'Phi thuyền bị phá hủy.',
+      recLabel: d => `Sống lâu nhất: ${d.bestTime || 0}s` },
+    { id: 'endless', num: 3, name: 'Endless Mode', vi: 'Vô Tận', col: '#c084fc', badge: 'WAVE ∞',
+      rules: 'Wave không giới hạn, sức mạnh quái tăng theo từng Wave, Boss xuất hiện mỗi 5 Wave.',
+      winCond: 'Vượt qua càng nhiều Wave càng tốt.', loseCond: 'Phi thuyền hết HP.',
+      recLabel: d => `Wave cao nhất: W${d.bestWave || 0}` },
+    { id: 'bossrush', num: 4, name: 'Boss Rush', vi: 'Đại Chiến Boss', col: '#f43f5e', badge: '15 BOSS',
+      rules: 'Liên tục đối đầu chuỗi 15 Boss chiêu thức riêng biệt, Boss sau mạnh hơn Boss trước.',
+      winCond: 'Hạ gục càng nhiều Boss liên tiếp càng tốt.', loseCond: 'Bị Boss hạ gục.',
+      recLabel: d => `Chuỗi Boss: ${d.bestKills || 0}` },
+    { id: 'timeattack', num: 5, name: 'Time Attack', vi: 'Đua Thời Gian', col: '#facc15', badge: '90 GIÂY',
+      rules: 'Tiêu diệt 4 Wave và 1 Boss trong giới hạn 90 giây. Hoàn thành càng sớm điểm thưởng càng cao.',
+      winCond: 'Hạ Boss trước khi hết 90s.', loseCond: 'Hết 90s hoặc hết HP.',
+      recLabel: d => d.bestClearSec ? `Nhanh nhất: ${d.bestClearSec}s` : 'Chưa hoàn thành' },
+    { id: 'hardcore', num: 6, name: 'Hardcore Mode', vi: 'Khắc Nghiệt', col: '#fb923c', badge: '2 MẠNG',
+      rules: 'Quái mạnh gấp 1.8 lần. Bạn có tối đa 2 mạng sống trong lượt; thất bại đánh lại từ Wave 1.',
+      winCond: 'Vượt 5 Wave & Boss Khắc Nghiệt.', loseCond: 'Mất hết 2 mạng sống.',
+      recLabel: d => `Hoàn thành: ${d.clears || 0} lần` },
+    { id: 'nightmare', num: 7, name: 'Nightmare Mode', vi: 'Ác Mộng', col: '#e879f9', badge: 'CỰC KHÓ',
+      rules: 'Độ khó cực đại (2.4x), biến thể quái siêu tốc và Boss kích hoạt Cuồng Nộ ngay từ 60% HP.',
+      winCond: 'Sống sót qua 5 Wave Ác Mộng & Boss.', loseCond: 'Phi thuyền bị hạ.',
+      recLabel: d => `Hoàn thành: ${d.clears || 0} lần` },
+    { id: 'elitehunt', num: 8, name: 'Elite Hunt', vi: 'Săn Tinh Anh', col: '#fde047', badge: 'PHA LÊ',
+      rules: '100% kẻ địch là quái Tinh Anh có thanh máu riêng, rơi nhiều Pha Lê & Huy Hiệu.',
+      winCond: 'Hạ 4 Wave Tinh Anh & Chỉ Huy Elite.', loseCond: 'Phi thuyền hết HP.',
+      recLabel: d => `Tinh Anh hạ: ${d.bestKills || 0}` },
+    { id: 'minibossrush', num: 9, name: 'Mini Boss Rush', vi: 'Chuỗi Mini Boss', col: '#fb7185', badge: '10 TRẬN',
+      rules: 'Liên tiếp đối đầu 10 Mini Boss biến thể với độ khó tăng dần sau mỗi trận.',
+      winCond: 'Đánh bại đủ 10 Mini Boss liên tiếp.', loseCond: 'Phi thuyền bị tiêu diệt.',
+      recLabel: d => `Tối đa: ${d.bestKills || 0}/10` },
+    { id: 'gauntlet', num: 10, name: 'Gauntlet Mode', vi: 'Liên Hoàn', col: '#22d3ee', badge: '12 VÒNG',
+      rules: '12 vòng đội hình liên tiếp không ngắt quãng, phần thưởng nhân theo chuỗi vòng vượt qua.',
+      winCond: 'Chinh phục trọn vẹn 12 vòng.', loseCond: 'Thất bại giữa chuỗi vòng.',
+      recLabel: d => `Vòng cao nhất: ${d.bestWave || 0}/12` },
+    { id: 'nodamage', num: 11, name: 'No Damage Mode', vi: 'Không Sát Thương', col: '#4ade80', badge: '0 HIT',
+      rules: 'Vượt qua 5 Wave mà không được trúng bất kỳ đòn đánh nào. Trúng 1 phát thua ngay lập tức!',
+      winCond: 'Hoàn thành 5 Wave với 0 lần trúng đòn.', loseCond: 'Trúng bất kỳ sát thương nào.',
+      recLabel: d => `Màn hoàn hảo: ${d.clears || 0}` },
+    { id: 'limitedweapon', num: 12, name: 'Limited Weapon', vi: 'Giới Hạn Vũ Khí', col: '#818cf8', badge: 'VŨ KHÍ CỐ ĐỊNH',
+      rules: 'Hệ thống chỉ định ngẫu nhiên 1 loại vũ khí cố định cho toàn bộ lượt chơi với thưởng x2.',
+      winCond: 'Vượt 5 Wave & Boss bằng vũ khí chỉ định.', loseCond: 'Phi thuyền hết HP.',
+      recLabel: d => `Hoàn thành: ${d.clears || 0} lần` },
+    { id: 'lowhealth', num: 13, name: 'Low Health Mode', vi: 'Máu Thấp', col: '#f43f5e', badge: '25% HP',
+      rules: 'Khởi đầu chỉ với 25% HP tối đa và tuyệt đối không rơi vật phẩm hồi máu.',
+      winCond: 'Vượt 5 Wave trong tình trạng nguy kịch.', loseCond: 'Phi thuyền hết HP.',
+      recLabel: d => `Hoàn thành: ${d.clears || 0} lần` },
+    { id: 'randomchaos', num: 14, name: 'Random Chaos', vi: 'Hỗn Loạn', col: '#a855f7', badge: 'BIẾN SỐ',
+      rules: 'Mỗi Wave kích hoạt ngẫu nhiên hiệu ứng chiến trường (Siêu Tốc, Mưa Thiên Thạch, Đổi Súng...).',
+      winCond: 'Thích nghi và vượt qua 6 Wave hỗn loạn.', loseCond: 'Phi thuyền hết HP.',
+      recLabel: d => `Wave hỗn loạn: W${d.bestWave || 0}` },
+    { id: 'onelife', num: 15, name: 'One Life Mode', vi: 'Một Mạng Duy Nhất', col: '#fde047', badge: '1 MẠNG',
+      rules: 'Chỉ có 1 mạng duy nhất, vô hiệu hóa hồi sinh & giáp dự phòng. Lưu kỷ lục Wave/Điểm/Thời gian.',
+      winCond: 'Sinh tồn và lập kỷ lục tối đa.', loseCond: 'Mất mạng duy nhất (kết thúc ngay).',
+      recLabel: d => `W${d.bestWave || 0} • ${d.bestScore || 0}đ • ${d.bestTime || 0}s` }
+  ];
+
+  /* ================= 3. GAME DATA ================= */
+  const SHIPS = [
+    { id: 'viper', name: 'Viper', rarity: 'Common', hull: 'dart', color: '#38bdf8', accent: '#0284c7', hp: 130, dmg: 18, spd: 7.0, rate: 185, armor: 2, crit: 5, curr: 'gold', cost: 0, special: '+10% nạp đạn cơ bản' },
+    { id: 'interceptor', name: 'Interceptor', rarity: 'Common', hull: 'twin', color: '#34d399', accent: '#059669', hp: 115, dmg: 16, spd: 8.6, rate: 145, armor: 1, crit: 8, curr: 'gold', cost: 450, special: 'Tốc độ di chuyển siêu nhanh' },
+    { id: 'titan', name: 'Titan', rarity: 'Common', hull: 'heavy', color: '#fb923c', accent: '#c2410c', hp: 230, dmg: 26, spd: 5.5, rate: 230, armor: 8, crit: 4, curr: 'gold', cost: 900, special: 'Tự hồi 3 Giáp/giây' },
+    { id: 'phoenix', name: 'Phoenix', rarity: 'Rare', hull: 'wing', color: '#f43f5e', accent: '#be123c', hp: 175, dmg: 25, spd: 7.4, rate: 170, armor: 4, crit: 14, curr: 'gold', cost: 1600, special: 'Đạn lửa chí mạng x2.0' },
+    { id: 'thunderbolt', name: 'Thunderbolt', rarity: 'Rare', hull: 'dart', color: '#facc15', accent: '#ca8a04', hp: 165, dmg: 24, spd: 8.2, rate: 150, armor: 3, crit: 12, curr: 'gold', cost: 2200, special: 'Tia sét giật lan mục tiêu' },
+    { id: 'shadow_hunter', name: 'Shadow Hunter', rarity: 'Rare', hull: 'stealth', color: '#a855f7', accent: '#6b21a8', hp: 155, dmg: 29, spd: 8.4, rate: 160, armor: 3, crit: 20, curr: 'gold', cost: 2800, special: 'Chí mạng cao +20%' },
+    { id: 'galaxy_destroyer', name: 'Galaxy Destroyer', rarity: 'Epic', hull: 'heavy', color: '#ef4444', accent: '#991b1b', hp: 290, dmg: 38, spd: 6.0, rate: 210, armor: 12, crit: 10, curr: 'gold', cost: 4200, special: 'Pháo hạng nặng phá giáp' },
+    { id: 'nova_fighter', name: 'Nova Fighter', rarity: 'Epic', hull: 'twin', color: '#22d3ee', accent: '#0e7490', hp: 220, dmg: 34, spd: 7.8, rate: 150, armor: 7, crit: 15, curr: 'gold', cost: 5000, special: 'Tia năng lượng phụ' },
+    { id: 'plasma_dragon', name: 'Plasma Dragon', rarity: 'Epic', hull: 'wing', color: '#e879f9', accent: '#a21caf', hp: 245, dmg: 42, spd: 7.3, rate: 165, armor: 8, crit: 18, curr: 'diamond', cost: 180, special: 'Cầu Plasma xuyên phá' },
+    { id: 'nebula', name: 'Nebula', rarity: 'Epic', hull: 'halo', color: '#818cf8', accent: '#4338ca', hp: 235, dmg: 36, spd: 7.6, rate: 155, armor: 9, crit: 16, curr: 'diamond', cost: 240, special: 'Từ trường hút vàng rộng' },
+    { id: 'storm_breaker', name: 'Storm Breaker', rarity: 'Legendary', hull: 'dart', color: '#38bdf8', accent: '#1d4ed8', hp: 310, dmg: 48, spd: 8.5, rate: 135, armor: 12, crit: 22, curr: 'diamond', cost: 360, special: 'Tốc độ bắn siêu thanh' },
+    { id: 'dark_matter', name: 'Dark Matter', rarity: 'Legendary', hull: 'stealth', color: '#c084fc', accent: '#581c87', hp: 295, dmg: 54, spd: 8.1, rate: 145, armor: 11, crit: 26, curr: 'diamond', cost: 450, special: 'Tái tạo giáp vật chất tối' },
+    { id: 'celestial', name: 'Celestial', rarity: 'Legendary', hull: 'wing', color: '#fde047', accent: '#a16207', hp: 350, dmg: 52, spd: 7.7, rate: 145, armor: 15, crit: 24, curr: 'diamond', cost: 550, special: 'Hồi 12% HP mỗi Wave' },
+    { id: 'quantum', name: 'Quantum', rarity: 'Legendary', hull: 'halo', color: '#2dd4bf', accent: '#0f766e', hp: 320, dmg: 50, spd: 9.0, rate: 130, armor: 13, crit: 25, curr: 'crystal', cost: 120, special: 'Giảm hồi chiêu Skill' },
+    { id: 'void_reaper', name: 'Void Reaper', rarity: 'Mythic', hull: 'stealth', color: '#fb7185', accent: '#9f1239', hp: 390, dmg: 68, spd: 8.6, rate: 135, armor: 16, crit: 32, curr: 'crystal', cost: 200, special: 'Kết liễu địch dưới 15% HP' },
+    { id: 'solar_knight', name: 'Solar Knight', rarity: 'Mythic', hull: 'heavy', color: '#fb923c', accent: '#9a3412', hp: 460, dmg: 64, spd: 7.2, rate: 150, armor: 22, crit: 25, curr: 'crystal', cost: 260, special: 'Phản sát thương lên Boss' },
+    { id: 'frost_wing', name: 'Frost Wing', rarity: 'Mythic', hull: 'wing', color: '#7dd3fc', accent: '#0369a1', hp: 410, dmg: 62, spd: 8.3, rate: 140, armor: 18, crit: 28, curr: 'crystal', cost: 320, special: 'Làm chậm 30% tốc độ địch' },
+    { id: 'cyber_phantom', name: 'Cyber Phantom', rarity: 'Mythic', hull: 'twin', color: '#4ade80', accent: '#15803d', hp: 400, dmg: 70, spd: 9.2, rate: 125, armor: 17, crit: 35, curr: 'token', cost: 150, special: 'Phóng tên lửa mini mỗi 2s' },
+    { id: 'omega', name: 'Omega', rarity: 'Supreme', hull: 'halo', color: '#f472b6', accent: '#9d174d', hp: 550, dmg: 88, spd: 8.8, rate: 120, armor: 25, crit: 38, curr: 'token', cost: 280, special: '+35% Sát thương toàn diện' },
+    { id: 'infinity', name: 'Infinity', rarity: 'Supreme', hull: 'wing', color: '#fde047', accent: '#4f46e5', hp: 680, dmg: 110, spd: 9.5, rate: 110, armor: 30, crit: 45, curr: 'token', cost: 450, special: 'Chiến cơ tối thượng vô cực' }
+  ];
+
+  const WEAPONS = [
+    { id: 'single_laser', name: 'Single Laser', style: 'laser', color: '#38bdf8', dmgMult: 1.0, rateMult: 1.0, curr: 'gold', cost: 0, desc: 'Tia laser đơn chuẩn xác.' },
+    { id: 'double_laser', name: 'Double Laser', style: 'laser', color: '#22d3ee', dmgMult: 0.72, rateMult: 0.95, curr: 'gold', cost: 500, desc: '2 tia laser song song.' },
+    { id: 'triple_laser', name: 'Triple Laser', style: 'laser', color: '#34d399', dmgMult: 0.62, rateMult: 0.92, curr: 'gold', cost: 1100, desc: '3 tia laser góc tỏa rộng.' },
+    { id: 'plasma_cannon', name: 'Plasma Cannon', style: 'plasma', color: '#e879f9', dmgMult: 1.45, rateMult: 1.15, curr: 'gold', cost: 1800, desc: 'Cầu Plasma năng lượng cao.' },
+    { id: 'heavy_cannon', name: 'Heavy Cannon', style: 'missile', color: '#fb923c', dmgMult: 1.85, rateMult: 1.35, curr: 'gold', cost: 2500, desc: 'Pháo hạng nặng xuyên giáp.' },
+    { id: 'homing_missile', name: 'Homing Missile', style: 'missile', color: '#facc15', dmgMult: 1.35, rateMult: 1.2, curr: 'gold', cost: 3400, desc: 'Tên lửa tự dò mục tiêu.' },
+    { id: 'rocket_barrage', name: 'Rocket Barrage', style: 'missile', color: '#f43f5e', dmgMult: 0.85, rateMult: 1.25, curr: 'diamond', cost: 120, desc: 'Loạt 3 tên lửa nổ lan.' },
+    { id: 'lightning_beam', name: 'Lightning Beam', style: 'lightning', color: '#fde047', dmgMult: 1.25, rateMult: 0.9, curr: 'diamond', cost: 180, desc: 'Tia sét giật lan mục tiêu.' },
+    { id: 'energy_wave', name: 'Energy Wave', style: 'plasma', color: '#2dd4bf', dmgMult: 1.5, rateMult: 1.1, curr: 'diamond', cost: 240, desc: 'Sóng xung kích năng lượng.' },
+    { id: 'photon_beam', name: 'Photon Beam', style: 'laser', color: '#818cf8', dmgMult: 1.15, rateMult: 0.78, curr: 'diamond', cost: 300, desc: 'Chùm Photon bắn cực nhanh.' },
+    { id: 'explosive_shot', name: 'Explosive Shot', style: 'missile', color: '#fb7185', dmgMult: 1.7, rateMult: 1.2, curr: 'crystal', cost: 90, desc: 'Đạn nổ vùng 75px.' },
+    { id: 'piercing_laser', name: 'Piercing Laser', style: 'laser', color: '#c084fc', dmgMult: 1.4, rateMult: 1.0, curr: 'crystal', cost: 130, desc: 'Tia xuyên thấu nhiều địch.' },
+    { id: 'orbital_cannon', name: 'Orbital Cannon', style: 'plasma', color: '#38bdf8', dmgMult: 1.65, rateMult: 1.05, curr: 'crystal', cost: 180, desc: 'Pháo quỹ đạo + tia cánh.' },
+    { id: 'drone_cannon', name: 'Drone Cannon', style: 'laser', color: '#4ade80', dmgMult: 0.95, rateMult: 0.82, curr: 'token', cost: 110, desc: 'Nhịp bắn nhanh cộng hưởng Drone.' },
+    { id: 'ultimate_plasma', name: 'Ultimate Plasma', style: 'plasma', color: '#fde047', dmgMult: 2.1, rateMult: 0.95, curr: 'token', cost: 220, desc: '3 cầu Plasma xuyên phá tối thượng.' }
+  ];
+
+  const SKILLS = [
+    { id: 'shield', name: 'Energy Shield', label: 'KHIÊN', icon: '🛡️', cd: 15, color: '#22d3ee', desc: 'Bất tử 5s (+0.5s/cấp).' },
+    { id: 'beam', name: 'Ultimate Beam', label: 'LASER', icon: '⚡', cd: 20, color: '#f43f5e', desc: 'Tia hủy diệt xóa đạn & sát thương lớn.' },
+    { id: 'drone', name: 'Drone Support', label: 'DRONE', icon: '🛸', cd: 18, color: '#34d399', desc: 'Gọi 2 Drone phụ trợ 10s.' },
+    { id: 'storm', name: 'Plasma Storm', label: 'BÃO PLASMA', icon: '🌀', cd: 22, color: '#e879f9', desc: '24 cầu Plasma tỏa tròn 360°.' },
+    { id: 'timeslow', name: 'Time Slow', label: 'NGƯNG ĐỌNG', icon: '⏳', cd: 24, color: '#818cf8', desc: 'Làm chậm 65% tốc độ địch 6s.' },
+    { id: 'emp', name: 'EMP Blast', label: 'XUNG EMP', icon: '💥', cd: 18, color: '#facc15', desc: 'Xóa đạn địch & làm choáng 3s.' },
+    { id: 'meteor', name: 'Meteor Strike', label: 'THIÊN THẠCH', icon: '☄️', cd: 21, color: '#fb923c', desc: 'Mưa thiên thạch dội xuống địch.' },
+    { id: 'recovery', name: 'Energy Recovery', label: 'HỒI PHỤC', icon: '💚', cd: 25, color: '#4ade80', desc: 'Hồi 35% HP & 50% Giáp.' },
+    { id: 'turret', name: 'Auto Turret', label: 'THÁP PHÁO', icon: '🛰️', cd: 19, color: '#38bdf8', desc: 'Tháp pháo tự dẫn 9s.' },
+    { id: 'ghost', name: 'Ghost Mode', label: 'BÓNG MA', icon: '👻', cd: 20, color: '#c084fc', desc: 'Xuyên địch & +40% tốc bắn 5s.' },
+    { id: 'overdrive', name: 'Critical Overdrive', label: 'QUÁ TẢI', icon: '🔥', cd: 22, color: '#fb7185', desc: '100% Crit & +50% DMG 6s.' },
+    { id: 'nova', name: 'Galaxy Nova', label: 'VỤ NỔ NOVA', icon: '🌟', cd: 28, color: '#fde047', desc: 'Siêu tân tinh quét toàn màn hình.' }
+  ];
+
+  const EQUIP_SLOTS = [
+    { id: 'engine', vi: 'Động Cơ', icon: '🚀', stat: 'spd', perLv: 0.35, unit: 'SPD' },
+    { id: 'armor', vi: 'Giáp Thân', icon: '🛡️', stat: 'hp', perLv: 35, unit: 'HP' },
+    { id: 'core', vi: 'Lõi Năng Lượng', icon: '🔋', stat: 'shield', perLv: 20, unit: 'GIÁP' },
+    { id: 'weapon_mod', vi: 'Mô-đun Vũ Khí', icon: '🔫', stat: 'dmg', perLv: 8, unit: 'DMG' },
+    { id: 'crit_mod', vi: 'Mô-đun Chí Mạng', icon: '🎯', stat: 'crit', perLv: 3, unit: '% CRIT' },
+    { id: 'shield_gen', vi: 'Máy Phát Khiên', icon: '💠', stat: 'armor', perLv: 3, unit: 'DEF' },
+    { id: 'drone_mod', vi: 'Bộ Điều Khiển Drone', icon: '📡', stat: 'rate', perLv: 4, unit: '% TỐC BẮN' },
+    { id: 'luck_mod', vi: 'Mô-đun May Mắn', icon: '🍀', stat: 'gold', perLv: 10, unit: '% VÀNG' }
+  ];
+  const EQUIP_RARITIES = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+
+  const DRONES = [
+    { id: 'd_scout', name: 'Alpha Scout', rarity: 'Common', color: '#38bdf8', role: 'Bắn laser phụ', dmgMult: 0.35, bonus: '+5% Tốc bắn', curr: 'gold', cost: 400 },
+    { id: 'd_guard', name: 'Aegis Guard', rarity: 'Common', color: '#34d399', role: 'Hỗ trợ giáp', dmgMult: 0.25, bonus: '+30 Giáp', curr: 'gold', cost: 650 },
+    { id: 'd_magnet', name: 'Vortex Collector', rarity: 'Rare', color: '#facc15', role: 'Hút vật phẩm', dmgMult: 0.30, bonus: '+15% Vàng', curr: 'gold', cost: 1200 },
+    { id: 'd_medic', name: 'Nano Medic', rarity: 'Rare', color: '#4ade80', role: 'Hồi 2 HP/s', dmgMult: 0.25, bonus: 'Hồi phục', curr: 'gold', cost: 1800 },
+    { id: 'd_striker', name: 'Blaze Striker', rarity: 'Epic', color: '#fb923c', role: 'Tên lửa mini', dmgMult: 0.55, bonus: '+10% DMG', curr: 'diamond', cost: 110 },
+    { id: 'd_volt', name: 'Volt Spark', rarity: 'Epic', color: '#fde047', role: 'Tia điện', dmgMult: 0.50, bonus: '+8% Crit', curr: 'diamond', cost: 160 },
+    { id: 'd_prism', name: 'Prism Laser', rarity: 'Legendary', color: '#e879f9', role: 'Plasma kép', dmgMult: 0.70, bonus: '+15% DMG', curr: 'diamond', cost: 260 },
+    { id: 'd_chronos', name: 'Chronos Orb', rarity: 'Legendary', color: '#818cf8', role: 'Giảm hồi Skill', dmgMult: 0.60, bonus: '-12% CD', curr: 'crystal', cost: 95 },
+    { id: 'd_seraph', name: 'Seraph Wing', rarity: 'Mythic', color: '#fb7185', role: 'Hồi sinh 1 lần/trận', dmgMult: 0.80, bonus: '35% HP', curr: 'crystal', cost: 160 },
+    { id: 'd_omega', name: 'Omega Satellite', rarity: 'Supreme', color: '#fde047', role: 'Vệ tinh tối thượng', dmgMult: 1.0, bonus: '+25% Chỉ số', curr: 'token', cost: 180 }
+  ];
+
+  const BOSSES = [
+    { id: 'b1', skillId: 'swarm_hive', name: 'Insect Queen', danger: 'B', color: '#22d3ee', accent: '#0e7490', hpBase: 1450, reward: 320, skillName: '🐝 Bầy Ong Ký Sinh', skillDesc: 'Phóng 4 ong ký sinh uốn lượn đuổi theo phi thuyền.' },
+    { id: 'b2', skillId: 'firewall_matrix', name: 'Cyber Queen', danger: 'B+', color: '#34d399', accent: '#065f46', hpBase: 1850, reward: 400, skillName: '🧱 Ma Trận Tường Lửa', skillDesc: 'Dựng 2 hàng tường năng lượng ngang có khe lách.' },
+    { id: 'b3', skillId: 'plasma_railgun', name: 'Plasma Behemoth', danger: 'A', color: '#e879f9', accent: '#86198f', hpBase: 2350, reward: 480, skillName: '🔫 Pháo Đại Bác Quá Tải', skillDesc: 'Cảnh báo dọc 1s rồi bắn tia Plasma khổng lồ.' },
+    { id: 'b4', skillId: 'gravity_vortex', name: 'Dark Overlord', danger: 'A+', color: '#a855f7', accent: '#581c87', hpBase: 2850, reward: 570, skillName: '🕳️ Hố Đen Trọng Lực', skillDesc: 'Hút phi thuyền về tâm kèm vòng đạn xoáy tròn.' },
+    { id: 'b5', skillId: 'void_blink', name: 'Void Destroyer', danger: 'S', color: '#f43f5e', accent: '#881337', hpBase: 3450, reward: 670, skillName: '⚡ Dịch Chuyển Ám Sát', skillDesc: 'Dịch chuyển tức thời & bắn quạt 7 tia tầm gần.' },
+    { id: 'b6', skillId: 'royal_meteor_rain', name: 'Galaxy Emperor', danger: 'S', color: '#facc15', accent: '#a16207', hpBase: 4050, reward: 780, skillName: '☄️ Mưa Thiên Thạch Hoàng Gia', skillDesc: '5 thiên thạch lửa rơi từ đỉnh theo vệt cảnh báo.' },
+    { id: 'b7', skillId: 'omega_saw_ring', name: 'Omega Core', danger: 'S+', color: '#fb923c', accent: '#9a3412', hpBase: 4750, reward: 900, skillName: '⚙️ Bánh Răng Laser Xoay', skillDesc: '6 cầu năng lượng quay tròn ly tâm quanh lõi.' },
+    { id: 'b8', skillId: 'carpet_bombing', name: 'Ancient Mothership', danger: 'SS', color: '#38bdf8', accent: '#1e3a8a', hpBase: 5550, reward: 1050, skillName: '💣 Oanh Tạc Thảm', skillDesc: 'Khóa 5 vùng cảnh báo tròn rồi kích nổ bom.' },
+    { id: 'b9', skillId: 'leviathan_wave', name: 'Shadow Leviathan', danger: 'SS', color: '#818cf8', accent: '#312e81', hpBase: 6450, reward: 1200, skillName: '🐍 Sóng Xung Kích Rắn Biển', skillDesc: 'Chuỗi 10 cầu xung kích uốn lượn hình sin.' },
+    { id: 'b10', skillId: 'frost_blizzard', name: 'Frost Warden', danger: 'SS+', color: '#7dd3fc', accent: '#0369a1', hpBase: 7450, reward: 1350, skillName: '❄️ Bão Tuyết Đóng Băng', skillDesc: 'Đạn băng làm chậm 45% tốc độ tàu trong 2.2s.' },
+    { id: 'b11', skillId: 'solar_eclipse_orb', name: 'Solar Knight', danger: 'SSS', color: '#fb923c', accent: '#9a3412', hpBase: 8550, reward: 1550, skillName: '☀️ Cầu Nhật Thực Nổ Tung', skillDesc: 'Cầu mặt trời bay chậm và nổ bung 16 tia lửa.' },
+    { id: 'b12', skillId: 'quantum_mirage', name: 'Quantum Phantom', danger: 'SSS', color: '#c084fc', accent: '#6b21a8', hpBase: 9850, reward: 1800, skillName: '👥 Phân Thân Ảo Ảnh', skillDesc: 'Triệu hồi 2 bản sao ảo ảnh hai bên đồng loạt xả đạn.' },
+    { id: 'b13', skillId: 'chain_lightning_strike', name: 'Storm Archon', danger: 'EX', color: '#fde047', accent: '#b45309', hpBase: 11500, reward: 2050, skillName: '🌩️ Sét Đánh Chuỗi', skillDesc: '3 cột sét ziczac dọc sân sau vệt cảnh báo.' },
+    { id: 'b14', skillId: 'space_portal_rift', name: 'Infinity Guardian', danger: 'EX+', color: '#f472b6', accent: '#831843', hpBase: 13500, reward: 2450, skillName: '🌀 Cổng Dịch Chuyển Không Gian', skillDesc: '2 cổng hai bên bắn xuyên đạn vào giữa sân.' },
+    { id: 'b15', skillId: 'apocalypse_judgment', name: 'Apex Annihilator', danger: 'SUPREME', color: '#fde047', accent: '#4338ca', hpBase: 16200, reward: 3200, skillName: '👑 Phán Quyết Tận Thế', skillDesc: 'Tia tử thần dọc kết hợp vòng đạn 16 hướng.' }
+  ];
+
+  const VIP_GIFTCODES = {
+    TAUCHIEN: { gold: 10000, diamond: 200, crystal: 0, token: 0, shipId: 'thunderbolt', label: '+10k Vàng, +200 KC & Tàu Thunderbolt' },
+    VIP1: { gold: 15000, diamond: 300, crystal: 50, token: 0, label: '+15k Vàng, +300 KC & +50 Pha Lê' },
+    VIP2: { gold: 30000, diamond: 600, crystal: 0, token: 0, shipId: 'plasma_dragon', label: '+30k Vàng, +600 KC & Tàu Plasma Dragon' },
+    VIP3: { gold: 50000, diamond: 1200, crystal: 0, token: 150, shipId: 'celestial', label: '+50k Vàng, +1.2k KC, +150 HH & Tàu Celestial' },
+    DUCMC: { gold: 88888, diamond: 2500, crystal: 300, token: 300, shipId: 'infinity', label: '+88,888 Vàng, +2.5k KC, +300 PL/HH & Tàu Infinity' },
+    VANDUC2026: { gold: 25000, diamond: 500, crystal: 0, token: 0, weaponId: 'ultimate_plasma', label: '+25k Vàng, +500 KC & Vũ Khí Ultimate Plasma' },
+    GALAXYKING: { gold: 40000, diamond: 800, crystal: 0, token: 0, shipId: 'omega', label: '+40k Vàng, +800 KC & Chiến Cơ Omega' },
+    STARFALLVIP: { gold: 20000, diamond: 400, crystal: 100, token: 0, label: '+20k Vàng, +400 KC & +100 Pha Lê' },
+    OMEGA999: { gold: 60000, diamond: 1500, crystal: 0, token: 200, label: '+60k Vàng, +1.5k KC & +200 Huy Hiệu' },
+    NEWBIE2026: { gold: 5000, diamond: 100, crystal: 0, token: 0, label: '+5k Vàng & +100 Kim Cương Tân Thủ' }
+  };
+
+  const VIP_EVENTS = [
+    { id: 'vip_golden_feast', mode: 'classic', name: 'Đại Tiệc Hoàng Kim VIP', badge: 'x3 VÀNG', rewardText: 'x3 Vàng Rơi & +30 Kim Cương', desc: 'Kẻ địch rơi gấp 3 Vàng và thưởng thêm Kim Cương.', hours: 48 },
+    { id: 'vip_royal_boss', mode: 'bossrush', name: 'Đột Kích Hạm Đội Hoàng Gia', badge: 'BOSS VIP', rewardText: 'x2.5 Thưởng Boss', desc: 'Hạ Boss nhận gấp 2.5 lần Kim Cương & Huy Hiệu.', hours: 72 },
+    { id: 'vip_shadow_elite', mode: 'elitehunt', name: 'Thử Thách Săn Tinh Anh', badge: 'PHA LÊ', rewardText: '+80 Kim Cương & +45 Huy Hiệu', desc: 'Săn quân đoàn Tinh Anh nhận thưởng hiếm.', hours: 36 },
+    { id: 'vip_chaos_festival', mode: 'randomchaos', name: 'Lễ Hội Hỗn Loạn Thiên Hà', badge: 'BIẾN SỐ', rewardText: '+50 Pha Lê & Vàng', desc: 'Vượt qua 6 Wave biến số ngẫu nhiên.', hours: 24 },
+    { id: 'vip_galaxy_conquest', mode: 'endless', name: 'Chinh Phục Vô Tận', badge: 'ĐUA TOP', rewardText: '+25 Pha Lê', desc: 'Chinh phục kỷ lục Wave vô tận.', hours: 60 }
+  ];
+
+  const SPIN_PRIZES = [
+    { label: '2,500 Vàng', curr: 'gold', val: 2500, icon: '🪙', color: '#fbbf24' },
+    { label: '150 KC', curr: 'diamond', val: 150, icon: '💎', color: '#38bdf8' },
+    { label: '35 Pha Lê', curr: 'crystal', val: 35, icon: '🔮', color: '#c084fc' },
+    { label: '30 Huy Hiệu', curr: 'token', val: 30, icon: '🎖️', color: '#fb7185' },
+    { label: '8,000 Vàng', curr: 'gold', val: 8000, icon: '💰', color: '#fde047' },
+    { label: '400 KC', curr: 'diamond', val: 400, icon: '👑', color: '#22d3ee' },
+    { label: '80 Pha Lê', curr: 'crystal', val: 80, icon: '✨', color: '#e879f9' },
+    { label: '75 Huy Hiệu', curr: 'token', val: 75, icon: '🏆', color: '#f43f5e' },
+    { label: '15,000 Vàng', curr: 'gold', val: 15000, icon: '🌟', color: '#f59e0b' }
+  ];
+
+  /* ================= 4. SAVE STATE & SYNC ================= */
+  const SAVE_KEY = 'starfall_galaxy_v2_save';
+  function buildMissions() {
+    return [
+      { id: 'm_d1', cat: 'daily', title: 'Tuần Tra Vũ Trụ', desc: 'Tiêu diệt 60 địch', key: 'kills', target: 60, progress: 0, curr: 'gold', reward: 400, claimed: false },
+      { id: 'm_d2', cat: 'daily', title: 'Thợ Săn Kho Báu', desc: 'Thu thập 350 Vàng', key: 'goldEarned', target: 350, progress: 0, curr: 'diamond', reward: 25, claimed: false },
+      { id: 'm_d3', cat: 'daily', title: 'Bậc Thầy Kỹ Năng', desc: 'Dùng Kỹ năng 8 lần', key: 'skillsUsed', target: 8, progress: 0, curr: 'crystal', reward: 15, claimed: false },
+      { id: 'm_w1', cat: 'weekly', title: 'Diệt Trùm Tuần', desc: 'Hạ 5 Boss', key: 'bossKills', target: 5, progress: 0, curr: 'diamond', reward: 120, claimed: false },
+      { id: 'm_w2', cat: 'weekly', title: 'Chinh Phục Wave', desc: 'Hoàn thành 15 Wave', key: 'wavesCleared', target: 15, progress: 0, curr: 'token', reward: 45, claimed: false },
+      { id: 'm_c1', cat: 'combat', title: 'Hủy Diệt Hàng Loạt', desc: 'Tiêu diệt 250 địch', key: 'kills', target: 250, progress: 0, curr: 'gold', reward: 1500, claimed: false },
+      { id: 'm_b1', cat: 'boss', title: 'Kẻ Thách Thức Boss', desc: 'Hạ 12 Boss', key: 'bossKills', target: 12, progress: 0, curr: 'crystal', reward: 60, claimed: false },
+      { id: 'm_u1', cat: 'upgrade', title: 'Kỹ Sư Hạm Đội', desc: 'Nâng cấp 5 lần', key: 'upgradesDone', target: 5, progress: 0, curr: 'diamond', reward: 50, claimed: false }
+    ];
+  }
+  function buildAchievements() {
+    const out = [];
+    const cats = [
+      { cat: 'combat', prefix: 'Chiến Binh', stat: 'kills', steps: [50, 200, 500, 1500, 5000], curr: 'gold', base: 300 },
+      { cat: 'survival', prefix: 'Sinh Tồn', stat: 'wavesCleared', steps: [10, 30, 75, 150, 300], curr: 'diamond', base: 20 },
+      { cat: 'boss', prefix: 'Thợ Săn Boss', stat: 'bossKills', steps: [1, 5, 15, 35, 75], curr: 'crystal', base: 15 },
+      { cat: 'collect', prefix: 'Sưu Tập Tàu', stat: 'shipsUnlocked', steps: [2, 5, 10, 15, 20], curr: 'diamond', base: 35 },
+      { cat: 'upgrade', prefix: 'Nâng Cấp', stat: 'upgradesDone', steps: [3, 10, 25, 50, 100], curr: 'token', base: 20 },
+      { cat: 'pilot', prefix: 'Huyền Thoại', stat: 'stagesCleared', steps: [5, 15, 30, 60, 100], curr: 'token', base: 30 }
+    ];
+    cats.forEach(c => c.steps.forEach((st, i) => out.push({ id: `ach_${c.cat}_${i+1}`, cat: c.cat, title: `${c.prefix} Cấp ${i+1}`, desc: `Đạt ${st} (${c.stat})`, stat: c.stat, target: st, curr: c.curr, reward: c.base * (i + 1), claimed: false })));
+    return out;
+  }
+  function createDefaultSave() {
+    const shipLevels = {}, weaponLevels = {}, skillLevels = {}, droneLevels = {}, equipment = {}, eventExpiries = {}, modeRecords = {};
+    SHIPS.forEach(s => shipLevels[s.id] = 1); WEAPONS.forEach(w => weaponLevels[w.id] = 1);
+    SKILLS.forEach(sk => skillLevels[sk.id] = 1); DRONES.forEach(d => droneLevels[d.id] = 1);
+    EQUIP_SLOTS.forEach(eq => equipment[eq.id] = { owned: eq.id === 'engine' || eq.id === 'armor', equipped: eq.id === 'engine' || eq.id === 'armor', level: 1, rarityIdx: 0 });
+    GAME_MODES.forEach(m => modeRecords[m.id] = { bestStage: 1, bestWave: 0, bestScore: 0, bestTime: 0, bestClearSec: 0, bestKills: 0, clears: 0 });
+    const now = Date.now(); VIP_EVENTS.forEach(ev => eventExpiries[ev.id] = now + ev.hours * 3600000);
+    return {
+      version: 40,
+      currencies: { gold: 1200, diamond: 100, crystal: 25, token: 20 },
+      selectedShip: 'viper', unlockedShips: ['viper'], shipLevels,
+      selectedWeapon: 'single_laser', unlockedWeapons: ['single_laser'], weaponLevels,
+      equippedSkills: ['shield', 'beam', 'drone'], skillLevels,
+      equippedDrones: [], unlockedDrones: [], droneLevels,
+      equipment, campaignUnlocked: 1, campaignSelected: 1, selectedMode: 'classic',
+      modeRecords, redeemedCodes: [], lastDailyVipDate: '', lastFreeSpinDate: '',
+      stats: { kills: 0, bossKills: 0, wavesCleared: 0, stagesCleared: 0, goldEarned: 0, skillsUsed: 0, upgradesDone: 0, highScore: 0 },
+      missions: buildMissions(), achievements: buildAchievements(), eventExpiries,
+      settings: { volume: 0.6, muted: false, difficulty: 'normal', quality: 'auto' }
+    };
+  }
+  function sanitizeSave(raw) {
+    const def = createDefaultSave();
+    if (!raw || typeof raw !== 'object') return def;
+    if (raw.currencies) for (const k of ['gold', 'diamond', 'crystal', 'token']) if (typeof raw.currencies[k] === 'number' && !Number.isNaN(raw.currencies[k])) def.currencies[k] = Math.max(0, Math.floor(raw.currencies[k]));
+    if (Array.isArray(raw.unlockedShips) && raw.unlockedShips.length) def.unlockedShips = [...new Set(['viper', ...raw.unlockedShips.filter(id => SHIPS.some(s => s.id === id))])];
+    if (raw.selectedShip && def.unlockedShips.includes(raw.selectedShip)) def.selectedShip = raw.selectedShip;
+    if (raw.shipLevels) for (const s of SHIPS) if (typeof raw.shipLevels[s.id] === 'number') def.shipLevels[s.id] = Math.max(1, Math.min(30, raw.shipLevels[s.id]));
+    if (Array.isArray(raw.unlockedWeapons) && raw.unlockedWeapons.length) def.unlockedWeapons = [...new Set(['single_laser', ...raw.unlockedWeapons.filter(id => WEAPONS.some(w => w.id === id))])];
+    if (raw.selectedWeapon && def.unlockedWeapons.includes(raw.selectedWeapon)) def.selectedWeapon = raw.selectedWeapon;
+    if (raw.weaponLevels) for (const w of WEAPONS) if (typeof raw.weaponLevels[w.id] === 'number') def.weaponLevels[w.id] = Math.max(1, Math.min(25, raw.weaponLevels[w.id]));
+    if (Array.isArray(raw.equippedSkills) && raw.equippedSkills.length === 3) { const v = raw.equippedSkills.filter(id => SKILLS.some(sk => sk.id === id)); if (v.length === 3) def.equippedSkills = v; }
+    if (raw.skillLevels) for (const sk of SKILLS) if (typeof raw.skillLevels[sk.id] === 'number') def.skillLevels[sk.id] = Math.max(1, Math.min(15, raw.skillLevels[sk.id]));
+    if (Array.isArray(raw.unlockedDrones)) def.unlockedDrones = [...new Set(raw.unlockedDrones.filter(id => DRONES.some(d => d.id === id)))];
+    if (Array.isArray(raw.equippedDrones)) def.equippedDrones = raw.equippedDrones.filter(id => def.unlockedDrones.includes(id)).slice(0, 2);
+    if (raw.droneLevels) for (const d of DRONES) if (typeof raw.droneLevels[d.id] === 'number') def.droneLevels[d.id] = Math.max(1, Math.min(20, raw.droneLevels[d.id]));
+    if (raw.equipment) for (const eq of EQUIP_SLOTS) { const src = raw.equipment[eq.id]; if (src) def.equipment[eq.id] = { owned: Boolean(src.owned), equipped: Boolean(src.owned && src.equipped), level: Math.max(1, Math.min(5, Number(src.level) || 1)), rarityIdx: Math.max(0, Math.min(4, Number(src.rarityIdx) || 0)) }; }
+    if (typeof raw.campaignUnlocked === 'number') def.campaignUnlocked = Math.max(1, Math.min(100, raw.campaignUnlocked));
+    if (typeof raw.campaignSelected === 'number') def.campaignSelected = Math.max(1, Math.min(def.campaignUnlocked, raw.campaignSelected));
+    if (raw.selectedMode && GAME_MODES.some(m => m.id === raw.selectedMode)) def.selectedMode = raw.selectedMode;
+    if (raw.modeRecords) for (const m of GAME_MODES) if (raw.modeRecords[m.id]) Object.assign(def.modeRecords[m.id], raw.modeRecords[m.id]);
+    def.modeRecords.classic.bestStage = def.campaignUnlocked;
+    if (Array.isArray(raw.redeemedCodes)) def.redeemedCodes = [...new Set(raw.redeemedCodes.map(c => String(c).toUpperCase()))];
+    if (typeof raw.lastDailyVipDate === 'string') def.lastDailyVipDate = raw.lastDailyVipDate;
+    if (typeof raw.lastFreeSpinDate === 'string') def.lastFreeSpinDate = raw.lastFreeSpinDate;
+    if (raw.stats) for (const k of Object.keys(def.stats)) if (typeof raw.stats[k] === 'number') def.stats[k] = Math.max(0, raw.stats[k]);
+    if (Array.isArray(raw.missions)) def.missions.forEach(m => { const o = raw.missions.find(x => x.id === m.id); if (o) { m.progress = Math.max(0, Number(o.progress) || 0); m.claimed = Boolean(o.claimed); } });
+    if (Array.isArray(raw.achievements)) def.achievements.forEach(a => { const o = raw.achievements.find(x => x.id === a.id); if (o) a.claimed = Boolean(o.claimed); });
+    if (raw.settings) {
+      if (typeof raw.settings.volume === 'number') def.settings.volume = Math.max(0, Math.min(1, raw.settings.volume));
+      if (typeof raw.settings.muted === 'boolean') def.settings.muted = raw.settings.muted;
+      if (['normal', 'hard', 'nightmare'].includes(raw.settings.difficulty)) def.settings.difficulty = raw.settings.difficulty;
+      if (['auto', 'high', 'low'].includes(raw.settings.quality)) def.settings.quality = raw.settings.quality;
+    }
+    return def;
+  }
+
+  let state = (() => { try { return sanitizeSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch (_) { return createDefaultSave(); } })();
+  const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+
+  function syncCurrencies() {
+    const g = state.currencies.gold.toLocaleString(), d = state.currencies.diamond.toLocaleString(), c = state.currencies.crystal.toLocaleString(), t = state.currencies.token.toLocaleString();
+    ['val-gold', 'm-val-gold'].forEach(id => document.getElementById(id).textContent = g);
+    ['val-diamond', 'm-val-diamond'].forEach(id => document.getElementById(id).textContent = d);
+    ['val-crystal', 'm-val-crystal'].forEach(id => document.getElementById(id).textContent = c);
+    ['val-token', 'm-val-token'].forEach(id => document.getElementById(id).textContent = t);
+  }
+  function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {} syncCurrencies(); syncLobbyUI(); }
+  function toast(txt, bd = '#fbbf24') {
+    const box = document.getElementById('toast-box');
+    const el = document.createElement('div'); el.className = 'toast-item'; el.style.borderColor = bd; el.textContent = txt;
+    box.appendChild(el); while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 180); }, 2000);
+  }
+  const currLbl = k => k === 'gold' ? '🪙 Vàng' : k === 'diamond' ? '💎 KC' : k === 'crystal' ? '🔮 Pha Lê' : '🎖️ Huy Hiệu';
+  function spend(curr, amt) { if ((state.currencies[curr] || 0) < amt) { toast(`Không đủ ${currLbl(curr)}!`, '#f43f5e'); return false; } state.currencies[curr] -= amt; saveState(); return true; }
+  function give(curr, amt) { const v = Math.round(amt); state.currencies[curr] = (state.currencies[curr] || 0) + v; if (curr === 'gold') { state.stats.goldEarned += v; advanceMissions('goldEarned', v); } saveState(); }
+  function advanceMissions(key, d) { state.missions.forEach(m => { if (!m.claimed && m.key === key) m.progress = Math.min(m.target, m.progress + d); }); }
+  const achProg = a => a.stat === 'shipsUnlocked' ? state.unlockedShips.length : (state.stats[a.stat] || 0);
+
+  function computeLoadout(overrideWepId = null) {
+    const ship = SHIPS.find(s => s.id === state.selectedShip) || SHIPS[0];
+    const shipLv = state.shipLevels[ship.id] || 1;
+    const wep = WEAPONS.find(w => w.id === (overrideWepId || state.selectedWeapon)) || WEAPONS[0];
+    const wepLv = state.weaponLevels[wep.id] || 1;
+    let maxHp = Math.round(ship.hp * (1 + (shipLv - 1) * 0.12));
+    let dmg = Math.round(ship.dmg * (1 + (shipLv - 1) * 0.14) * wep.dmgMult * (1 + (wepLv - 1) * 0.12));
+    let spd = ship.spd + (shipLv - 1) * 0.08;
+    let rate = Math.max(60, Math.round(ship.rate * wep.rateMult * Math.pow(0.97, wepLv - 1)));
+    let armor = ship.armor + Math.floor((shipLv - 1) * 0.8);
+    let crit = Math.min(85, ship.crit + Math.floor((shipLv - 1) * 0.5));
+    let shield = ship.id === 'titan' ? 60 : 20;
+    let goldBonus = 1.0, cdReduce = 1.0;
+
+    for (const eq of EQUIP_SLOTS) {
+      const it = state.equipment[eq.id];
+      if (it && it.equipped) {
+        const val = eq.perLv * it.level * (1 + it.rarityIdx * 0.35);
+        if (eq.stat === 'hp') maxHp += Math.round(val);
+        if (eq.stat === 'dmg') dmg += Math.round(val);
+        if (eq.stat === 'spd') spd += val;
+        if (eq.stat === 'armor') armor += Math.round(val);
+        if (eq.stat === 'crit') crit = Math.min(90, crit + Math.round(val));
+        if (eq.stat === 'shield') shield += Math.round(val);
+        if (eq.stat === 'rate') rate = Math.max(55, Math.round(rate * (1 - val / 100)));
+        if (eq.stat === 'gold') goldBonus += val / 100;
+      }
+    }
+    const activeDrones = state.equippedDrones.map(id => DRONES.find(d => d.id === id)).filter(Boolean);
+    activeDrones.forEach(d => {
+      if (d.id === 'd_scout') rate = Math.max(55, Math.round(rate * 0.95));
+      if (d.id === 'd_guard') shield += 30;
+      if (d.id === 'd_magnet') goldBonus += 0.15;
+      if (d.id === 'd_striker') dmg = Math.round(dmg * 1.1);
+      if (d.id === 'd_volt') crit = Math.min(92, crit + 8);
+      if (d.id === 'd_prism') dmg = Math.round(dmg * 1.15);
+      if (d.id === 'd_chronos') cdReduce *= 0.88;
+      if (d.id === 'd_omega') { maxHp = Math.round(maxHp * 1.25); dmg = Math.round(dmg * 1.25); shield += 40; }
+    });
+    if (ship.id === 'omega') dmg = Math.round(dmg * 1.35);
+    if (ship.id === 'infinity') { dmg = Math.round(dmg * 1.45); maxHp = Math.round(maxHp * 1.25); }
+    const power = Math.round(maxHp * 0.8 + dmg * 14 + armor * 18 + crit * 12 + activeDrones.length * 220);
+    return { ship, shipLv, wep, wepLv, maxHp, dmg, spd, rate, armor, crit, shield, goldBonus, cdReduce, activeDrones, power };
+  }
+
+  /* ================= 5. VECTOR ART ================= */
+  function drawShip(c, ship, x, y, sc = 1, t = 0, sh = false, gh = false) {
+    c.save(); c.translate(x, y); c.scale(sc, sc); if (gh) c.globalAlpha = 0.5;
+    const f = 14 + Math.sin(t * 0.025) * 5;
+    c.fillStyle = ship.color; c.beginPath(); c.moveTo(-7, 18); c.lineTo(0, 18 + f); c.lineTo(7, 18); c.closePath(); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-3, 18); c.lineTo(0, 18 + f * 0.55); c.lineTo(3, 18); c.closePath(); c.fill();
+    c.fillStyle = ship.accent;
+    if (ship.hull === 'dart') { c.beginPath(); c.moveTo(0, -28); c.lineTo(26, 14); c.lineTo(9, 20); c.lineTo(0, 13); c.lineTo(-9, 20); c.lineTo(-26, 14); c.closePath(); c.fill(); }
+    else if (ship.hull === 'twin') { c.beginPath(); c.moveTo(-12, -25); c.lineTo(12, -25); c.lineTo(28, 12); c.lineTo(18, 22); c.lineTo(0, 14); c.lineTo(-18, 22); c.lineTo(-28, 12); c.closePath(); c.fill(); }
+    else if (ship.hull === 'heavy') { c.beginPath(); c.moveTo(-11, -24); c.lineTo(11, -24); c.lineTo(30, 8); c.lineTo(24, 22); c.lineTo(-24, 22); c.lineTo(-30, 8); c.closePath(); c.fill(); }
+    else if (ship.hull === 'wing') { c.beginPath(); c.moveTo(0, -32); c.quadraticCurveTo(24, -8, 32, 16); c.lineTo(14, 12); c.lineTo(8, 24); c.lineTo(0, 16); c.lineTo(-8, 24); c.lineTo(-14, 12); c.lineTo(-32, 16); c.quadraticCurveTo(-24, -8, 0, -32); c.fill(); }
+    else if (ship.hull === 'stealth') { c.beginPath(); c.moveTo(0, -32); c.lineTo(29, 10); c.lineTo(16, 20); c.lineTo(0, 10); c.lineTo(-16, 20); c.lineTo(-29, 10); c.closePath(); c.fill(); }
+    else { c.strokeStyle = ship.color; c.lineWidth = 3; c.beginPath(); c.arc(0, 2, 23, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(0, -30); c.lineTo(18, 16); c.lineTo(0, 10); c.lineTo(-18, 16); c.closePath(); c.fill(); }
+    c.fillStyle = ship.color; c.beginPath(); c.moveTo(0, -28); c.lineTo(7, 12); c.lineTo(0, 17); c.lineTo(-7, 12); c.closePath(); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -3, 3.5, 0, Math.PI * 2); c.fill();
+    if (sh) { c.strokeStyle = '#22d3ee'; c.lineWidth = 2.5; c.fillStyle = 'rgba(34,211,238,0.16)'; c.beginPath(); c.arc(0, 0, 39, 0, Math.PI * 2); c.fill(); c.stroke(); }
+    c.restore();
+  }
+
+  function drawBoss(c, cfg, x, y, r, sc = 1, t = 0, enraged = false) {
+    c.save(); c.translate(x, y); c.scale(sc, sc);
+    c.strokeStyle = enraged ? 'rgba(244,63,94,0.6)' : 'rgba(251,191,36,0.42)'; c.lineWidth = 3;
+    c.beginPath(); c.arc(0, 0, r + 7 + Math.sin(t * 0.008) * 3, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = cfg.accent;
+    c.beginPath(); c.moveTo(0, r); c.lineTo(r, r * 0.15); c.lineTo(r * 0.82, -r * 0.72); c.lineTo(0, -r * 0.9); c.lineTo(-r * 0.82, -r * 0.72); c.lineTo(-r, r * 0.15); c.closePath(); c.fill();
+    c.fillStyle = enraged ? '#f43f5e' : cfg.color;
+    c.beginPath(); c.moveTo(0, r * 0.7); c.lineTo(r * 0.6, 0); c.lineTo(0, -r * 0.6); c.lineTo(-r * 0.6, 0); c.closePath(); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 3, r * 0.22, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  /* ================= 6. VIEWPORT & POOLS ================= */
+  const shell = document.getElementById('app-shell');
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  let viewW = 420, viewH = 780, dpr = 1;
+  function resizeCanvas() {
+    const rect = shell.getBoundingClientRect();
+    viewW = Math.max(300, rect.width); viewH = Math.max(480, rect.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+  const MAX_B = 200, MAX_EB = 240, MAX_P = 160, MAX_T = 40, MAX_D = 50;
+  const bPool = Array.from({ length: MAX_B }, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, dmg: 0, r: 4, color: '#38bdf8', kind: 'laser', crit: false, homing: false, pierce: false, hits: [] }));
+  const ebPool = Array.from({ length: MAX_EB }, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, r: 5, dmg: 15, color: '#fb7185', kind: 'normal', age: 0, amp: 0, freq: 0, baseVx: 0, chill: false, explodeAt: 0, childCount: 0 }));
+  const pPool = Array.from({ length: MAX_P }, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, r: 3, color: '#fff', life: 0, maxLife: 0.4 }));
+  const tPool = Array.from({ length: MAX_T }, () => ({ active: false, x: 0, y: 0, text: '', color: '#fff', life: 0 }));
+  const dPool = Array.from({ length: MAX_D }, () => ({ active: false, x: 0, y: 0, vy: 115, type: 'gold', val: 10 }));
+
+  function spawnB(x, y, vx, vy, dmg, color, r = 4, kind = 'laser', crit = false, homing = false, pierce = false) {
+    for (let i = 0; i < MAX_B; i++) { const b = bPool[i]; if (!b.active) { b.active = true; b.x = x; b.y = y; b.vx = vx; b.vy = vy; b.dmg = dmg; b.color = color; b.r = r; b.kind = kind; b.crit = crit; b.homing = homing; b.pierce = pierce; b.hits.length = 0; return; } }
+  }
+  function spawnEB(x, y, vx, vy, dmg, color = '#fb7185', r = 5, o = {}) {
+    for (let i = 0; i < MAX_EB; i++) { const b = ebPool[i]; if (!b.active) { b.active = true; b.x = x; b.y = y; b.vx = vx; b.vy = vy; b.dmg = dmg; b.color = color; b.r = r; b.kind = o.kind || 'normal'; b.age = 0; b.amp = o.amp || 0; b.freq = o.freq || 0; b.baseVx = vx; b.chill = Boolean(o.chill); b.explodeAt = o.explodeAt || 0; b.childCount = o.childCount || 0; return; } }
+  }
+  let fpsSmooth = 60, lowQuality = false;
+  function spawnBoom(x, y, color, n = 10) {
+    const cap = lowQuality ? Math.ceil(n * 0.45) : n; let c = 0;
+    for (let i = 0; i < MAX_P && c < cap; i++) { const p = pPool[i]; if (!p.active) { const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 180; p.active = true; p.x = x; p.y = y; p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp; p.r = 1.8 + Math.random() * 2.8; p.color = color; p.maxLife = 0.25 + Math.random() * 0.22; p.life = p.maxLife; c++; } }
+  }
+  function spawnTxt(x, y, text, color = '#fff') {
+    for (let i = 0; i < MAX_T; i++) { const t = tPool[i]; if (!t.active) { t.active = true; t.x = x; t.y = y; t.text = text; t.color = color; t.life = 0.5; return; } }
+  }
+  function spawnDrop(x, y, type, val = 10) {
+    if (activeMode === 'lowhealth' && type === 'heal') type = 'gold';
+    for (let i = 0; i < MAX_D; i++) { const d = dPool[i]; if (!d.active) { d.active = true; d.x = x; d.y = y; d.vy = 115; d.type = type; d.val = val; return; } }
+  }
+  const stars = Array.from({ length: 64 }, () => ({ x: Math.random() * 560, y: Math.random() * 960, z: 0.4 + Math.random() * 1.4, size: 0.8 + Math.random() * 1.7 }));
+
+  /* ================= 7. COMBAT ENGINE (ALL 15 MODES) ================= */
+  let runState = 'MENU', activeMode = 'classic', activeEventId = null;
+  let match = {}, player = null, skillSlots = [], enemies = [], activeBoss = null, shockwaves = [], telegraphs = [], beams = [], mirages = [];
+  let shake = 0, flash = 0, bannerTimer = 0, spawnCd = 0;
+
+  const keys = {};
+  let ptrId = null, anchorP = { x: 0, y: 0 }, anchorM = { x: 0, y: 0 };
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (runState === 'PLAYING') {
+      if (e.key === '1') useSkill(0);
+      if (e.key === '2') useSkill(1);
+      if (e.key === '3') useSkill(2);
+      if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
+    }
+  });
+  window.addEventListener('keyup', e => keys[e.code] = false);
+
+  canvas.addEventListener('pointerdown', e => {
+    sfx.unlock();
+    if (runState !== 'PLAYING' || !player || ptrId !== null) return;
+    ptrId = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    const r = canvas.getBoundingClientRect();
+    anchorM = { x: e.clientX - r.left, y: e.clientY - r.top };
+    anchorP = { x: player.x, y: player.y };
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerId !== ptrId || runState !== 'PLAYING' || !player) return;
+    const r = canvas.getBoundingClientRect();
+    player.tx = Math.max(24, Math.min(viewW - 24, anchorP.x + (e.clientX - r.left - anchorM.x)));
+    player.ty = Math.max(70, Math.min(viewH - 42, anchorP.y + (e.clientY - r.top - anchorM.y)));
+  });
+  const endPtr = e => { if (e.pointerId === ptrId) { try { canvas.releasePointerCapture(e.pointerId); } catch (_) {} ptrId = null; } };
+  canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+
+  function showBanner(sub, title) {
+    document.getElementById('wave-banner-sub').textContent = sub;
+    document.getElementById('wave-banner-title').textContent = title;
+    document.getElementById('wave-banner').classList.remove('hidden');
+    bannerTimer = 1.45;
+  }
+
+  function modeEnemyMult() {
+    const base = state.settings.difficulty === 'hard' ? 1.35 : (state.settings.difficulty === 'nightmare' ? 1.85 : 1.0);
+    if (activeMode === 'hardcore') return base * 1.8;
+    if (activeMode === 'nightmare') return base * 2.4;
+    if (activeMode === 'onelife') return base * 1.5;
+    return base;
+  }
+
+  function startBattle(mode = 'classic', eventId = null) {
+    sfx.unlock(); sfx.click();
+    activeMode = mode; activeEventId = eventId; runState = 'PLAYING';
+    bPool.forEach(x => x.active = false); ebPool.forEach(x => x.active = false);
+    pPool.forEach(x => x.active = false); tPool.forEach(x => x.active = false); dPool.forEach(x => x.active = false);
+    enemies = []; activeBoss = null; shockwaves = []; telegraphs = []; beams = []; mirages = []; ptrId = null;
+
+    const fixedWep = mode === 'limitedweapon' ? WEAPONS[Math.floor(Math.random() * WEAPONS.length)].id : null;
+    const lo = computeLoadout(fixedWep), stg = state.campaignSelected || 1;
+    const maxWMap = {
+      classic: stg % 5 === 0 ? 3 : 4, survival: 999, endless: 999, bossrush: 999,
+      timeattack: 4, hardcore: 5, nightmare: 5, elitehunt: 4, minibossrush: 10,
+      gauntlet: 12, nodamage: 5, limitedweapon: 5, lowhealth: 5, randomchaos: 6, onelife: 999, training: 999
+    };
+    const startHp = mode === 'lowhealth' ? Math.max(15, Math.round(lo.maxHp * 0.25)) : (mode === 'nodamage' ? 1 : lo.maxHp);
+    const startShield = (mode === 'nodamage' || mode === 'onelife') ? 0 : lo.shield;
+
+    match = {
+      stage: stg, wave: 1, maxWaves: maxWMap[mode] || 4,
+      score: 0, kills: 0, gold: 0, diamond: 0, crystal: 0, token: 0,
+      elapsed: 0, timeLimit: mode === 'timeattack' ? 90 : 0,
+      lives: mode === 'hardcore' ? 2 : 1,
+      bossKills: 0, chaosMod: null, fixedWep,
+      dpsWin: 0, dpsT: 0, dps: 0, trainTotal: 0
+    };
+    player = {
+      x: viewW * 0.5, y: viewH - 115, tx: viewW * 0.5, ty: viewH - 115,
+      hp: startHp, maxHp: mode === 'nodamage' ? 1 : lo.maxHp,
+      shield: startShield, maxShield: startShield,
+      armor: lo.armor, dmg: lo.dmg, spd: lo.spd * 55, rate: lo.rate / 1000,
+      crit: lo.crit, goldBonus: lo.goldBonus, ship: lo.ship, wep: lo.wep, activeDrones: lo.activeDrones,
+      fireT: 0, power: 1, invuln: 0, chillT: 0, shieldT: 0, beamT: 0, droneT: 0,
+      slowT: 0, turretT: 0, ghostT: 0, overT: 0, rapidT: 0, magT: 0, reviveUsed: false, missileT: 2
+    };
+    skillSlots = state.equippedSkills.map(id => {
+      const cfg = SKILLS.find(s => s.id === id) || SKILLS[0], lv = state.skillLevels[id] || 1;
+      return { cfg, lv, cdMax: Math.max(6, cfg.cd * lo.cdReduce * Math.pow(0.96, lv - 1)), cdLeft: 0 };
+    });
+    skillSlots.forEach((sl, i) => {
+      document.getElementById(`hud-skill-ico-${i}`).textContent = sl.cfg.icon;
+      document.getElementById(`hud-skill-lbl-${i}`).textContent = `[${i+1}] ${sl.cfg.label}`;
+      document.getElementById(`hud-skill-${i}`).style.borderColor = sl.cfg.color;
+    });
+
+    ['menu-layer', 'dynamic-modal', 'pause-layer', 'end-layer', 'boss-hud', 'chaos-hud'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById('hud-layer').classList.remove('hidden');
+    document.getElementById('training-hud').classList.toggle('hidden', mode !== 'training');
+    const mInfo = GAME_MODES.find(m => m.id === mode);
+    document.getElementById('hud-mode-tag').textContent = mode === 'training' ? 'PHÒNG TẬP DPS' : `${mInfo.vi.toUpperCase()}`;
+
+    if (mode === 'bossrush') spawnBoss(BOSSES[0], 1);
+    else if (mode === 'minibossrush') spawnMiniBossWave(1);
+    else if (mode === 'survival') { showBanner('SURVIVAL MODE', 'SINH TỒN TỐI ĐA!'); spawnCd = 0.3; }
+    else if (mode === 'training') { enemies = [{ x: viewW * 0.5, y: 170, baseY: 170, vx: 75, kbX: 0, kbY: 0, hp: 9999999, maxHp: 9999999, dmg: 0, radius: 34, kind: 'dummy', color: '#2dd4bf', shootCd: 999, phase: 0, stun: 0 }]; showBanner('HUẤN LUYỆN', 'BIA TẬP DPS'); }
+    else {
+      if (mode === 'limitedweapon') toast(`🔒 Vũ khí cố định: ${lo.wep.name}`, '#818cf8');
+      spawnWave(mode === 'classic' ? stg : 1, 1);
+    }
+  }
+
+  function applyChaosModifier() {
+    const mods = [
+      { id: 'rapid', label: '⚡ SIÊU TỐC ĐẠN (+45% TỐC BẮN)' },
+      { id: 'crit', label: '🔥 BÃO CHÍ MẠNG (100% CRIT)' },
+      { id: 'meteor', label: '☄️ MƯA THIÊN THẠCH HỖN LOẠN' },
+      { id: 'swap', label: '🔫 ĐỔI VŨ KHÍ NGẪU NHIÊN' },
+      { id: 'hyper', label: '💨 ĐỊCH TĂNG TỐC (+35% SPD)' }
+    ];
+    const m = mods[Math.floor(Math.random() * mods.length)];
+    match.chaosMod = m;
+    const ch = document.getElementById('chaos-hud'); ch.classList.remove('hidden'); ch.textContent = `🌀 BIẾN SỐ WAVE ${match.wave}: ${m.label}`;
+    if (m.id === 'swap') {
+      const rw = WEAPONS[Math.floor(Math.random() * WEAPONS.length)];
+      player.wep = rw;
+      toast(`🔫 Vũ khí đổi thành: ${rw.name}!`, rw.color);
+    }
+    if (m.id === 'meteor') {
+      for (let i = 0; i < 6; i++) enemies.push({ x: 35 + Math.random() * (viewW - 70), y: -40 - i * 45, vx: (Math.random() - 0.5) * 80, vy: 185, kbX: 0, kbY: 0, hp: 70, maxHp: 70, dmg: 18, radius: 22, kind: 'meteor_big', color: '#fb923c', rot: 0, rotSpd: 2, stun: 0 });
+    }
+  }
+
+  function spawnMiniBossWave(idx) {
+    match.wave = idx; const mult = modeEnemyMult() * (1 + idx * 0.16);
+    showBanner(`MINI BOSS #${idx}/10`, 'CHIẾN ĐẤU!');
+    const hp = Math.round(680 * mult);
+    enemies.push({ x: viewW * 0.5, y: -55, baseY: 140, vx: 85 + idx * 7, kbX: 0, kbY: 0, hp, maxHp: hp, dmg: Math.round(22 * mult), radius: 35, kind: 'miniboss', color: '#fb7185', shootCd: Math.max(0.65, 1.3 - idx * 0.05), phase: 0, stun: 0 });
+  }
+
+  function spawnWave(stage, wave) {
+    match.wave = wave; const mult = modeEnemyMult();
+    const isBossWave = (activeMode === 'classic' && wave === match.maxWaves && stage % 10 === 0)
+      || (['endless', 'onelife'].includes(activeMode) && wave % 5 === 0)
+      || (['timeattack', 'hardcore', 'nightmare', 'limitedweapon', 'lowhealth', 'randomchaos'].includes(activeMode) && wave === match.maxWaves);
+
+    if (isBossWave) {
+      const bIdx = activeMode === 'classic' ? Math.floor(stage / 10 - 1) : (Math.floor(wave / 5) + stage);
+      spawnBoss(BOSSES[Math.abs(bIdx) % BOSSES.length], (1 + stage * 0.1 + wave * 0.08) * (mult / 1.0));
+      return;
+    }
+
+    const forms = ['HÀNG NGANG', 'CHỮ V', 'VÒNG CUNG', 'BAO VÂY', 'XEN KẼ', 'NGẪU NHIÊN'];
+    const fIdx = (stage + wave + (activeMode === 'gauntlet' || activeMode === 'randomchaos' ? Math.floor(Math.random() * 6) : 0)) % forms.length;
+    showBanner(`${GAME_MODES.find(m => m.id === activeMode)?.vi.toUpperCase() || 'WAVE'} • W${wave}`, `ĐỘI HÌNH ${forms[fIdx]}`);
+
+    if ((activeMode === 'classic' && wave === match.maxWaves && stage % 5 === 0) || (activeMode === 'elitehunt' && wave === match.maxWaves)) {
+      const mhp = Math.round((560 + stage * 45) * mult);
+      enemies.push({ x: viewW * 0.5, y: -50, baseY: 135, vx: 85, kbX: 0, kbY: 0, hp: mhp, maxHp: mhp, dmg: Math.round(24 * mult), radius: 34, kind: 'miniboss', color: '#fb923c', shootCd: 1.25, phase: 0, stun: 0 });
+    }
+
+    const cnt = Math.min(20, 6 + Math.floor(stage * 0.12) + wave * 2);
+    const kinds = ['scout', 'fighter', 'heavy', 'tank', 'bomber', 'kamikaze', 'elite'];
+    for (let i = 0; i < cnt; i++) {
+      const r = cnt > 1 ? i / (cnt - 1) : 0.5;
+      let tx = 45 + r * (viewW - 90), ty = 95 + (i % 3) * 44;
+      if (fIdx === 1) ty = 85 + Math.abs(r - 0.5) * 140;
+      else if (fIdx === 2) ty = 85 + Math.sin(r * Math.PI) * 85;
+      else if (fIdx === 3) { tx = (i % 2 === 0) ? 55 + (i % 4) * 18 : viewW - 55 - (i % 4) * 18; ty = 85 + Math.floor(i / 2) * 32; }
+      else if (fIdx === 4) { tx = 45 + ((i * 0.37) % 1) * (viewW - 90); ty = 80 + Math.floor(i / 4) * 45; }
+      else if (fIdx === 5) { tx = 45 + Math.random() * (viewW - 90); ty = 75 + Math.random() * 135; }
+      const kind = activeMode === 'elitehunt' ? 'elite' : kinds[(i + stage + wave) % Math.min(kinds.length, 3 + Math.floor((stage + wave) / 4))];
+      const hp = Math.round((kind === 'tank' ? 88 : kind === 'elite' ? 78 : kind === 'heavy' ? 62 : kind === 'bomber' ? 52 : 34) * (1 + stage * 0.08 + wave * 0.11) * mult);
+      const spdBoost = activeMode === 'nightmare' ? 1.35 : 1.0;
+      enemies.push({ x: tx, y: -35 - i * 20, baseY: ty, vx: (i % 2 === 0 ? 1 : -1) * (44 + stage * 0.5 + wave * 2) * spdBoost, kbX: 0, kbY: 0, hp, maxHp: hp, dmg: Math.round((14 + stage * 0.4 + wave * 1.2) * mult), radius: kind === 'tank' || kind === 'heavy' ? 21 : (kind === 'elite' ? 19 : 16), kind, color: kind === 'elite' ? '#fde047' : kind === 'tank' ? '#fb923c' : kind === 'bomber' ? '#e879f9' : kind === 'kamikaze' ? '#f43f5e' : '#38bdf8', shootCd: 1.1 + Math.random() * 1.7, phase: i * 0.6, stun: 0 });
+    }
+    if (activeMode === 'randomchaos') applyChaosModifier();
+  }
+
+  function spawnBoss(cfg, mult = 1) {
+    sfx.bossAlert(); const maxHp = Math.round(cfg.hpBase * mult);
+    telegraphs = []; beams = []; mirages = [];
+    activeBoss = { cfg, aiState: 'Enter', phase: 1, x: viewW * 0.5, y: -90, targetY: 145, vx: 88, hp: maxHp, maxHp, radius: 50, stateT: 1.0, atkT: 1.3, sigCd: 3.2, vortexT: 0, enraged: false };
+    document.getElementById('boss-hud').classList.remove('hidden');
+    document.getElementById('boss-hud-name').textContent = `${cfg.name.toUpperCase()} (${cfg.danger})`;
+    document.getElementById('boss-hud-phase').textContent = 'PHASE 1';
+    document.getElementById('boss-hud-skill').textContent = `Tuyệt kỹ: ${cfg.skillName}`;
+    showBanner(`${cfg.danger} • ${cfg.name.toUpperCase()}`, cfg.skillName);
+  }
+
+  function castBossSkill(b) {
+    const p = player, mult = modeEnemyMult(), sid = b.cfg.skillId;
+    b.aiState = 'Special Attack'; b.sigCd = b.enraged ? 4.2 : 5.6;
+    toast(`${b.cfg.skillName}!`, b.cfg.color);
+
+    if (sid === 'swarm_hive') { for (let i = 0; i < 4; i++) spawnEB(b.x + (i - 1.5) * 18, b.y + 24, (i - 1.5) * 65, 165, Math.round(18 * mult), '#22d3ee', 6.5, { kind: 'bee', amp: 85, freq: 6.5 }); }
+    else if (sid === 'firewall_matrix') { const gap = 55 + Math.random() * (viewW - 110); [180, 265].forEach((wy, rIdx) => { for (let gx = 24; gx <= viewW - 24; gx += 26) if (Math.abs(gx - gap) >= 34) spawnEB(gx, wy - rIdx * 24, 0, 130, Math.round(19 * mult), '#34d399', 5.5); }); }
+    else if (sid === 'plasma_railgun') { const bx = Math.max(48, Math.min(viewW - 48, p.x)); telegraphs.push({ type: 'vline', x: bx, w: 38, color: '#e879f9', timer: 1.0, onTrigger: () => { beams.push({ x: bx, w: 42, color: '#e879f9', dmg: Math.round(34 * mult), life: 0.45, hitCd: 0 }); shake = 12; } }); }
+    else if (sid === 'gravity_vortex') { b.vortexT = 2.6; shockwaves.push({ x: viewW * 0.5, y: viewH * 0.52, r: 120, maxR: 25, color: '#a855f7', life: 0.55 }); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; spawnEB(b.x, b.y, Math.cos(a) * 195, Math.sin(a) * 195, Math.round(18 * mult), '#c084fc', 5.5); } }
+    else if (sid === 'void_blink') { spawnBoom(b.x, b.y, '#f43f5e', 14); b.x = 65 + Math.random() * (viewW - 130); b.y = 115 + Math.random() * 90; spawnBoom(b.x, b.y, '#f43f5e', 14); for (let k = -3; k <= 3; k++) { const a = Math.PI * 0.5 + k * 0.24; spawnEB(b.x, b.y + 20, Math.cos(a) * 265, Math.sin(a) * 265, Math.round(21 * mult), '#f43f5e', 6); } }
+    else if (sid === 'royal_meteor_rain') { for (let i = 0; i < 5; i++) { const mx = 42 + i * ((viewW - 84) / 4); telegraphs.push({ type: 'vline', x: mx, w: 28, color: '#facc15', timer: 0.75 + i * 0.14, onTrigger: () => spawnEB(mx, -20, (Math.random() - 0.5) * 35, 310, Math.round(26 * mult), '#facc15', 11) }); } }
+    else if (sid === 'omega_saw_ring') { for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; spawnEB(b.x + Math.cos(a) * 65, b.y + Math.sin(a) * 65, 0, 75, Math.round(20 * mult), '#fb923c', 7, { kind: 'orbit', amp: 65, freq: 4.2 }); } }
+    else if (sid === 'carpet_bombing') { for (let i = 0; i < 5; i++) { const cx = 48 + Math.random() * (viewW - 96), cy = 190 + Math.random() * (viewH - 330); telegraphs.push({ type: 'circle', x: cx, y: cy, r: 46, color: '#38bdf8', timer: 1.15, onTrigger: () => { spawnBoom(cx, cy, '#38bdf8', 12); shockwaves.push({ x: cx, y: cy, r: 8, maxR: 48, color: '#38bdf8', life: 0.3 }); if (Math.hypot(p.x - cx, p.y - cy) < 48) hurtPlayer(Math.round(24 * mult)); } }); } }
+    else if (sid === 'leviathan_wave') { for (let i = 0; i < 10; i++) setTimeout(() => { if (activeBoss && runState === 'PLAYING') spawnEB(b.x, b.y + 24, 0, 215, Math.round(18 * mult), '#818cf8', 6, { kind: 'sine', amp: 115, freq: 5.5 }); }, i * 90); }
+    else if (sid === 'frost_blizzard') { for (let s = -4; s <= 4; s++) { const a = Math.PI * 0.5 + s * 0.16; spawnEB(b.x, b.y + 24, Math.cos(a) * 235, Math.sin(a) * 235, Math.round(17 * mult), '#7dd3fc', 6, { chill: true }); } }
+    else if (sid === 'solar_eclipse_orb') { spawnEB(b.x, b.y + 32, 0, 125, Math.round(24 * mult), '#fb923c', 12, { kind: 'eclipse', explodeAt: 1.35, childCount: 16 }); }
+    else if (sid === 'quantum_mirage') { mirages = [{ x: Math.max(55, b.x - 110), y: b.y + 35, life: 4.2, cd: 0.55, color: b.cfg.color }, { x: Math.min(viewW - 55, b.x + 110), y: b.y + 35, life: 4.2, cd: 0.55, color: b.cfg.color }]; }
+    else if (sid === 'chain_lightning_strike') { [0.24, 0.5, 0.76].forEach((rx, idx) => { const lx = viewW * rx; telegraphs.push({ type: 'vline', x: lx, w: 24, color: '#fde047', timer: 0.85 + idx * 0.15, onTrigger: () => { beams.push({ x: lx, w: 26, color: '#fde047', dmg: Math.round(28 * mult), life: 0.35, hitCd: 0 }); sfx.shoot('lightning'); } }); }); }
+    else if (sid === 'space_portal_rift') { const py = Math.max(190, Math.min(viewH - 180, p.y)); [-1, 1].forEach(side => { const px = side === -1 ? 22 : viewW - 22; telegraphs.push({ type: 'circle', x: px, y: py, r: 22, color: '#f472b6', timer: 0.75, onTrigger: () => { for (let k = -1; k <= 1; k++) spawnEB(px, py, -side * 255, k * 65, Math.round(20 * mult), '#f472b6', 6); } }); }); }
+    else { const jx = Math.max(60, Math.min(viewW - 60, p.x)); telegraphs.push({ type: 'vline', x: jx, w: 36, color: '#fde047', timer: 0.95, onTrigger: () => beams.push({ x: jx, w: 40, color: '#fde047', dmg: Math.round(36 * mult), life: 0.45, hitCd: 0 }) }); for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; spawnEB(b.x, b.y + 12, Math.cos(a) * 230, Math.sin(a) * 230, Math.round(22 * mult), '#fde047', 6); } }
+  }
+
+  function useSkill(idx) {
+    if (runState !== 'PLAYING' || !player) return;
+    const sl = skillSlots[idx]; if (!sl || sl.cdLeft > 0) return;
+    sfx.skill(); sl.cdLeft = sl.cdMax; state.stats.skillsUsed++; advanceMissions('skillsUsed', 1);
+    const id = sl.cfg.id, b = 1 + (sl.lv - 1) * 0.15;
+    if (id === 'shield') player.shieldT = 5 + (sl.lv - 1) * 0.5;
+    else if (id === 'beam') { player.beamT = 1.5; shake = 14; ebPool.forEach(x => x.active = false); const d = Math.round(player.dmg * 14 * b); enemies.forEach(e => hitE(e, d, true)); if (activeBoss) hitB(d * 1.2, true); }
+    else if (id === 'drone') player.droneT = 10 + (sl.lv - 1);
+    else if (id === 'storm') { const d = Math.round(player.dmg * 3.2 * b); for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; spawnB(player.x, player.y, Math.cos(a) * 420, Math.sin(a) * 420, d, '#e879f9', 6, 'plasma', true); } }
+    else if (id === 'timeslow') player.slowT = 6 + (sl.lv - 1) * 0.5;
+    else if (id === 'emp') { ebPool.forEach(x => x.active = false); shockwaves.push({ x: player.x, y: player.y, r: 10, maxR: viewH, color: '#facc15', life: 0.45 }); enemies.forEach(e => { e.stun = 3; hitE(e, player.dmg * 4 * b, false); }); if (activeBoss) hitB(player.dmg * 5 * b, false); }
+    else if (id === 'meteor') { const d = Math.round(player.dmg * 5.5 * b); for (let i = 0; i < 10; i++) spawnB(35 + Math.random() * (viewW - 70), -30 - i * 35, 0, 520, d, '#fb923c', 11, 'missile', true); }
+    else if (id === 'recovery') { if (activeMode !== 'lowhealth') player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.35 * b)); player.shield = Math.min(player.maxShield, player.shield + Math.round(player.maxShield * 0.5)); }
+    else if (id === 'turret') player.turretT = 9 + (sl.lv - 1);
+    else if (id === 'ghost') player.ghostT = 5 + (sl.lv - 1) * 0.5;
+    else if (id === 'overdrive') player.overT = 6 + (sl.lv - 1) * 0.5;
+    else if (id === 'nova') { flash = 0.7; shake = 18; ebPool.forEach(x => x.active = false); shockwaves.push({ x: viewW * 0.5, y: viewH * 0.45, r: 15, maxR: viewH, color: '#fde047', life: 0.6 }); const d = Math.round(player.dmg * 16 * b); enemies.forEach(e => hitE(e, d, true)); if (activeBoss) hitB(d * 1.35, true); }
+    toast(`${sl.cfg.icon} ${sl.cfg.name}!`, sl.cfg.color);
+  }
+
+  function fireWeapon() {
+    const p = player, cCrit = match.chaosMod?.id === 'crit';
+    sfx.shoot(p.wep.style);
+    const crit = Math.random() * 100 < ((p.overT > 0 || cCrit) ? 100 : p.crit);
+    let d = Math.round(p.dmg * (p.overT > 0 ? 1.5 : 1.0) * (crit ? (p.ship.id === 'phoenix' ? 2.0 : 1.75) : 1.0));
+    const col = crit ? '#fde047' : p.wep.color, wid = p.wep.id;
+
+    if (wid === 'double_laser') { spawnB(p.x - 10, p.y - 22, 0, -640, d, col, 4, 'laser', crit); spawnB(p.x + 10, p.y - 22, 0, -640, d, col, 4, 'laser', crit); }
+    else if (wid === 'triple_laser') [-0.14, 0, 0.14].forEach(a => spawnB(p.x, p.y - 22, Math.sin(a) * 640, -Math.cos(a) * 640, d, col, 4, 'laser', crit));
+    else if (wid === 'homing_missile') { spawnB(p.x - 12, p.y - 18, -40, -480, d, col, 5.5, 'missile', crit, true); spawnB(p.x + 12, p.y - 18, 40, -480, d, col, 5.5, 'missile', crit, true); }
+    else if (wid === 'rocket_barrage') [-18, 0, 18].forEach(ox => spawnB(p.x + ox, p.y - 20, ox * 1.8, -520, d, col, 5.5, 'missile', crit));
+    else if (wid === 'piercing_laser') spawnB(p.x, p.y - 26, 0, -720, d, col, 5.5, 'laser', crit, false, true);
+    else if (wid === 'ultimate_plasma') [-16, 0, 16].forEach(ox => spawnB(p.x + ox, p.y - 24, ox * 1.2, -660, d, col, 6.5, 'plasma', crit, false, true));
+    else if (wid === 'orbital_cannon') { spawnB(p.x, p.y - 25, 0, -650, d, col, 6, 'plasma', crit); spawnB(p.x - 24, p.y - 10, -25, -600, Math.round(d * 0.55), '#38bdf8', 3.5); spawnB(p.x + 24, p.y - 10, 25, -600, Math.round(d * 0.55), '#38bdf8', 3.5); }
+    else spawnB(p.x, p.y - 24, 0, -650, d, col, wid === 'heavy_cannon' || wid === 'explosive_shot' ? 6.5 : 4.5, p.wep.style, crit);
+
+    if (p.power >= 2) { spawnB(p.x - 20, p.y - 14, -35, -620, Math.round(d * 0.5), '#38bdf8', 3.5); spawnB(p.x + 20, p.y - 14, 35, -620, Math.round(d * 0.5), '#38bdf8', 3.5); }
+    if (p.power >= 3) { spawnB(p.x - 30, p.y - 8, -75, -600, Math.round(d * 0.45), '#22d3ee', 3.5); spawnB(p.x + 30, p.y - 8, 75, -600, Math.round(d * 0.45), '#22d3ee', 3.5); }
+    p.activeDrones.forEach((dr, i) => spawnB(p.x + (i === 0 ? -34 : 34), p.y - 6, 0, -600, Math.max(4, Math.round(p.dmg * dr.dmgMult)), dr.color, 3.5));
+    if (p.droneT > 0) { spawnB(p.x - 46, p.y + 4, 0, -620, Math.round(p.dmg * 0.55), '#34d399', 4); spawnB(p.x + 46, p.y + 4, 0, -620, Math.round(p.dmg * 0.55), '#34d399', 4); }
+    if (p.turretT > 0) { spawnB(p.x - 28, p.y - 28, 0, -680, Math.round(p.dmg * 0.65), '#38bdf8', 4, 'laser', false, true); spawnB(p.x + 28, p.y - 28, 0, -680, Math.round(p.dmg * 0.65), '#38bdf8', 4, 'laser', false, true); }
+  }
+
+  function hitE(e, dmg, crit) {
+    if (e.hp <= 0) return;
+    if (e.kind !== 'miniboss') e.kbY = Math.max(-7, (e.kbY || 0) - 3.0);
+    if (e.kind === 'dummy') { match.dpsWin += dmg; match.trainTotal += dmg; spawnTxt(e.x + (Math.random() - 0.5) * 24, e.y - 16, `${dmg}${crit ? '!' : ''}`, crit ? '#fde047' : '#2dd4bf'); return; }
+    if (player.ship.id === 'void_reaper' && (e.hp - dmg) / e.maxHp < 0.15) dmg = e.hp + 10;
+    e.hp -= dmg;
+    spawnTxt(e.x + (Math.random() - 0.5) * 18, e.y - 10, `${dmg}${crit ? '!' : ''}`, crit ? '#fde047' : '#fff');
+    if (e.hp <= 0) {
+      sfx.boom(e.kind === 'miniboss' || e.kind === 'meteor_big');
+      spawnBoom(e.x, e.y, e.color, e.kind === 'miniboss' ? 24 : 10);
+      match.kills++; match.score += e.kind === 'miniboss' ? 650 : e.kind === 'elite' ? 240 : 100;
+      state.stats.kills++; advanceMissions('kills', 1);
+      const evM = activeEventId === 'vip_golden_feast' ? 3.0 : (activeEventId ? 1.5 : 1.0);
+      spawnDrop(e.x, e.y, 'gold', Math.round((e.kind === 'miniboss' ? 48 : 11) * player.goldBonus * evM));
+      if (activeMode === 'elitehunt' && Math.random() < 0.35) spawnDrop(e.x - 10, e.y, 'crystal', 2);
+      if (e.kind === 'miniboss' || e.kind === 'elite' || Math.random() < 0.14) {
+        const pool = ['power', 'shield', 'rapid', 'magnet'];
+        if (activeMode !== 'lowhealth') pool.push('heal');
+        if (activeMode === 'elitehunt') pool.push('crystal');
+        spawnDrop(e.x + 10, e.y, pool[Math.floor(Math.random() * pool.length)], 2);
+      }
+    }
+  }
+
+  function hitB(dmg, crit) {
+    if (!activeBoss || activeBoss.aiState === 'Defeated') return;
+    activeBoss.hp -= dmg;
+    spawnTxt(activeBoss.x + (Math.random() - 0.5) * 40, activeBoss.y + 8, `${Math.round(dmg)}${crit ? '!' : ''}`, crit ? '#fde047' : '#fda4af');
+    const r = activeBoss.hp / activeBoss.maxHp, enrageAt = activeMode === 'nightmare' ? 0.6 : 0.3;
+    if (activeBoss.phase === 1 && r <= 0.72) { activeBoss.phase = 2; activeBoss.aiState = 'Phase Change'; activeBoss.stateT = 0.65; document.getElementById('boss-hud-phase').textContent = 'PHASE 2'; }
+    else if (!activeBoss.enraged && r <= enrageAt) { activeBoss.phase = 3; activeBoss.enraged = true; activeBoss.aiState = 'Enrage'; activeBoss.stateT = 0.65; activeBoss.vx *= 1.35; document.getElementById('boss-hud-phase').textContent = 'ENRAGED!'; }
+    if (activeBoss.hp <= 0) {
+      activeBoss.hp = 0; activeBoss.aiState = 'Defeated'; sfx.boom(true); shake = 20; flash = 0.55;
+      spawnBoom(activeBoss.x, activeBoss.y, activeBoss.cfg.color, 45);
+      match.score += 2500; match.kills++; match.bossKills++; state.stats.kills++; state.stats.bossKills++;
+      advanceMissions('kills', 1); advanceMissions('bossKills', 1);
+      const evM = activeEventId === 'vip_royal_boss' ? 2.5 : 1;
+      const gR = Math.round(activeBoss.cfg.reward * player.goldBonus * evM);
+      for (let i = 0; i < 6; i++) spawnDrop(activeBoss.x + (Math.random() - 0.5) * 60, activeBoss.y + (Math.random() - 0.5) * 30, 'gold', Math.ceil(gR / 6));
+      if (activeMode === 'bossrush') { match.diamond += Math.round(12 * evM); match.token += Math.round(5 * evM); }
+      activeBoss = null; telegraphs = []; beams = []; mirages = [];
+      document.getElementById('boss-hud').classList.add('hidden');
+      toast('🏆 TIÊU DIỆT BOSS!', '#fde047');
+      if (activeMode === 'bossrush') spawnBoss(BOSSES[match.bossKills % BOSSES.length], (1 + match.bossKills * 0.25) * modeEnemyMult());
+    }
+  }
+
+  function hurtPlayer(raw, chill = false) {
+    if (activeMode === 'nodamage') { sfx.boom(true); toast('💥 NO DAMAGE THẤT BẠI!', '#f43f5e'); finishBattle(false); return; }
+    if (chill) player.chillT = 2.2;
+    if (player.invuln > 0 || player.shieldT > 0 || player.ghostT > 0) return;
+    if (player.ship.id === 'solar_knight' && activeBoss) hitB(raw * 1.5, false);
+    const red = Math.max(2, raw - player.armor * 0.45);
+    sfx.boom(false); shake = 10; player.invuln = 0.65;
+    let rem = red;
+    if (player.shield > 0) { const a = Math.min(player.shield, rem); player.shield -= a; rem -= a; }
+    player.hp -= rem;
+    if (player.hp <= 0 && activeMode !== 'onelife') {
+      if (match.lives > 1) { match.lives--; player.hp = player.maxHp; player.shield = player.maxShield; player.shieldT = 2.5; toast(`❤️ Hồi sinh! Còn ${match.lives} mạng`, '#fde047'); return; }
+      if (!player.reviveUsed && player.activeDrones.some(d => d.id === 'd_seraph')) { player.reviveUsed = true; player.hp = Math.round(player.maxHp * 0.35); player.shieldT = 3; toast('👼 SERAPH HỒI SINH!', '#fb7185'); return; }
+    }
+    if (player.hp <= 0) { player.hp = 0; finishBattle(false); }
+  }
+
+  function updateBattle(dt) {
+    match.elapsed += dt;
+    if (activeMode === 'training') { match.dpsT += dt; if (match.dpsT >= 1) { match.dps = Math.round(match.dpsWin / match.dpsT); match.dpsWin = 0; match.dpsT = 0; } }
+    if (match.timeLimit > 0 && match.elapsed >= match.timeLimit) { toast('⏰ HẾT GIỜ!', '#f43f5e'); finishBattle(false); return; }
+    if (bannerTimer > 0) { bannerTimer -= dt; if (bannerTimer <= 0) document.getElementById('wave-banner').classList.add('hidden'); }
+    if (shake > 0) shake = Math.max(0, shake - dt * 35);
+    if (flash > 0) flash = Math.max(0, flash - dt * 1.8);
+    for (let i = shockwaves.length - 1; i >= 0; i--) { const sw = shockwaves[i]; sw.life -= dt; sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 8); if (sw.life <= 0) shockwaves.splice(i, 1); }
+
+    const p = player;
+    skillSlots.forEach(sl => { if (sl.cdLeft > 0) sl.cdLeft = Math.max(0, sl.cdLeft - dt); });
+    ['invuln', 'chillT', 'shieldT', 'beamT', 'droneT', 'slowT', 'turretT', 'ghostT', 'overT', 'rapidT', 'magT'].forEach(k => { if (p[k] > 0) p[k] = Math.max(0, p[k] - dt); });
+
+    if (p.ship.id === 'titan' && p.shield < p.maxShield) p.shield = Math.min(p.maxShield, p.shield + 3 * dt);
+    if (p.ship.id === 'dark_matter' && p.shield < p.maxShield) p.shield = Math.min(p.maxShield, p.shield + 1.5 * dt);
+    if (activeMode !== 'lowhealth' && p.activeDrones.some(d => d.id === 'd_medic') && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + 2 * dt);
+    if (p.ship.id === 'cyber_phantom') { p.missileT -= dt; if (p.missileT <= 0) { p.missileT = 2; spawnB(p.x - 16, p.y - 12, -30, -500, Math.round(p.dmg * 1.4), '#4ade80', 5, 'missile', false, true); spawnB(p.x + 16, p.y - 12, 30, -500, Math.round(p.dmg * 1.4), '#4ade80', 5, 'missile', false, true); } }
+
+    const mSpd = p.spd * (p.chillT > 0 ? 0.55 : 1.0);
+    let kx = 0, ky = 0;
+    if (keys['ArrowLeft'] || keys['KeyA']) kx -= 1; if (keys['ArrowRight'] || keys['KeyD']) kx += 1;
+    if (keys['ArrowUp'] || keys['KeyW']) ky -= 1; if (keys['ArrowDown'] || keys['KeyS']) ky += 1;
+    if (kx || ky) { const l = Math.hypot(kx, ky); p.x += (kx / l) * mSpd * dt; p.y += (ky / l) * mSpd * dt; p.tx = p.x; p.ty = p.y; }
+    else if (ptrId !== null) { const f = p.chillT > 0 ? 11 : 25; p.x += (p.tx - p.x) * Math.min(1, dt * f); p.y += (p.ty - p.y) * Math.min(1, dt * f); }
+
+    if (activeBoss && activeBoss.vortexT > 0) { activeBoss.vortexT -= dt; const a = Math.atan2(viewH * 0.52 - p.y, viewW * 0.5 - p.x); p.x += Math.cos(a) * 75 * dt; p.y += Math.sin(a) * 75 * dt; p.tx = p.x; p.ty = p.y; }
+    p.x = Math.max(24, Math.min(viewW - 24, p.x)); p.y = Math.max(70, Math.min(viewH - 42, p.y));
+
+    let effR = p.rate * (p.rapidT > 0 ? 0.6 : 1) * (p.ghostT > 0 ? 0.7 : 1) * (match.chaosMod?.id === 'rapid' ? 0.55 : 1);
+    p.fireT += dt; if (p.fireT >= effR) { p.fireT = 0; fireWeapon(); }
+
+    const tSc = p.slowT > 0 ? 0.35 : 1.0;
+    if (activeMode === 'survival') {
+      const tier = 1 + Math.floor(match.elapsed / 25); match.wave = tier;
+      spawnCd -= dt; if (spawnCd <= 0) { spawnCd = Math.max(0.32, 1.05 - match.elapsed * 0.004); const el = Math.random() < 0.28; const hp = Math.round((el ? 85 : 38) * (1 + match.elapsed * 0.028) * modeEnemyMult()); enemies.push({ x: 32 + Math.random() * (viewW - 64), y: -30, vx: (Math.random() - 0.5) * 115, vy: 105 + Math.min(150, match.elapsed * 1.4), kbX: 0, kbY: 0, hp, maxHp: hp, dmg: Math.round((el ? 24 : 15) * modeEnemyMult()), radius: el ? 20 : 16, kind: el ? 'elite' : 'fighter', color: el ? '#fde047' : '#38bdf8', shootCd: 1.35, phase: 0, stun: 0 }); }
+    }
+
+    for (let i = 0; i < MAX_B; i++) {
+      const b = bPool[i]; if (!b.active) continue;
+      if (b.homing) { const tg = activeBoss || enemies[0]; if (tg) { const a = Math.atan2(tg.y - b.y, tg.x - b.x); b.vx += Math.cos(a) * 900 * dt; b.vy += Math.sin(a) * 900 * dt; const sp = Math.hypot(b.vx, b.vy); if (sp > 560) { b.vx = (b.vx / sp) * 560; b.vy = (b.vy / sp) * 560; } } }
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.y < -40 || b.y > viewH + 40 || b.x < -40 || b.x > viewW + 40) { b.active = false; continue; }
+      for (let j = enemies.length - 1; j >= 0; j--) {
+        const e = enemies[j]; if (b.pierce && b.hits.includes(e)) continue;
+        if (Math.hypot(b.x - e.x, b.y - e.y) < b.r + e.radius) {
+          if (b.kind === 'missile') { spawnBoom(b.x, b.y, '#fb923c', 7); enemies.forEach(o => { if (Math.hypot(b.x - o.x, b.y - o.y) < 75) hitE(o, b.dmg, b.crit); }); }
+          else hitE(e, b.dmg, b.crit);
+          if ((p.ship.id === 'thunderbolt' || p.wep.id === 'lightning_beam') && enemies[j - 1]) hitE(enemies[j - 1], Math.round(b.dmg * 0.45), false);
+          if (p.ship.id === 'frost_wing') e.slowT = 2.0;
+          if (b.pierce) b.hits.push(e); else { b.active = false; break; }
+        }
+      }
+      if (b.active && activeBoss && Math.hypot(b.x - activeBoss.x, b.y - activeBoss.y) < b.r + activeBoss.radius && (!b.pierce || !b.hits.includes(activeBoss))) {
+        hitB(b.dmg, b.crit); if (b.pierce) b.hits.push(activeBoss); else b.active = false;
+      }
+    }
+
+    const hyperM = match.chaosMod?.id === 'hyper' ? 1.35 : 1.0;
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i]; if (e.hp <= 0) { enemies.splice(i, 1); continue; }
+      e.kbX *= Math.pow(0.05, dt); e.kbY *= Math.pow(0.05, dt);
+      if (e.stun > 0) { e.stun -= dt; continue; }
+      const eDt = dt * tSc * hyperM * ((e.slowT && e.slowT > 0) ? 0.7 : 1.0);
+      if (e.slowT > 0) e.slowT -= dt;
+      if (e.kind.startsWith('meteor')) { e.x += e.vx * eDt; e.y += e.vy * eDt; e.rot += (e.rotSpd || 2) * eDt; }
+      else if (e.kind === 'dummy') { e.x += e.vx * dt; if (e.x < 60 || e.x > viewW - 60) e.vx *= -1; }
+      else if (activeMode === 'survival') { e.x += e.vx * eDt; e.y += e.vy * eDt; if (e.x < 25 || e.x > viewW - 25) e.vx *= -1; }
+      else { if (e.baseY > e.y) e.y = Math.min(e.baseY, e.y + 165 * eDt); else { e.phase += 2 * eDt; e.x += e.vx * eDt; e.y += Math.cos(e.phase) * 18 * eDt; if (e.x < 28 || e.x > viewW - 28) e.vx *= -1; } }
+
+      if (!e.kind.startsWith('meteor') && e.kind !== 'dummy' && e.y > 40 && e.y < viewH - 160) {
+        e.shootCd -= eDt;
+        if (e.shootCd <= 0) {
+          e.shootCd = (e.kind === 'miniboss' ? 1.15 : 2.35) / Math.max(1, modeEnemyMult() * 0.7);
+          if (e.kind === 'miniboss') [-0.28, 0, 0.28].forEach(a => spawnEB(e.x, e.y + 20, Math.sin(a) * 235, Math.cos(a) * 235, e.dmg, '#fb923c', 6));
+          else spawnEB(e.x, e.y + 14, 0, 220, e.dmg, '#fb7185', 4.5);
+        }
+      }
+      if (Math.hypot((e.x + e.kbX) - p.x, (e.y + e.kbY) - p.y) < e.radius + 18) {
+        if (p.shieldT > 0) hitE(e, 99999, true);
+        else if (p.ghostT <= 0) { hurtPlayer(e.dmg); if (e.kind !== 'miniboss' && e.kind !== 'dummy') hitE(e, 99999, false); }
+      }
+      if (e.y > viewH + 55) enemies.splice(i, 1);
+    }
+
+    for (let i = telegraphs.length - 1; i >= 0; i--) { const tg = telegraphs[i]; tg.timer -= dt * tSc; if (tg.timer <= 0) { tg.onTrigger(); telegraphs.splice(i, 1); } }
+    for (let i = beams.length - 1; i >= 0; i--) { const bm = beams[i]; bm.life -= dt; bm.hitCd -= dt; if (Math.abs(p.x - bm.x) < bm.w * 0.5 + 12 && bm.hitCd <= 0) { bm.hitCd = 0.22; hurtPlayer(bm.dmg); } if (bm.life <= 0) beams.splice(i, 1); }
+    for (let i = mirages.length - 1; i >= 0; i--) { const mr = mirages[i]; mr.life -= dt; mr.cd -= dt; if (mr.cd <= 0) { mr.cd = 0.85; spawnEB(mr.x, mr.y + 16, 0, 235, Math.round(16 * modeEnemyMult()), mr.color, 5); } if (mr.life <= 0) mirages.splice(i, 1); }
+
+    if (activeBoss) {
+      const b = activeBoss, bDt = dt * tSc;
+      if (b.aiState === 'Enter') { b.y += 120 * bDt; if (b.y >= b.targetY) { b.y = b.targetY; b.aiState = 'Attack'; } }
+      else if (b.aiState === 'Phase Change' || b.aiState === 'Enrage') { b.stateT -= bDt; if (b.stateT <= 0) b.aiState = 'Attack'; }
+      else {
+        b.x += b.vx * bDt; if (b.x < 65 || b.x > viewW - 65) b.vx *= -1;
+        b.atkT -= bDt; b.sigCd -= bDt;
+        if (b.sigCd <= 0) castBossSkill(b);
+        else if (b.atkT <= 0) {
+          b.aiState = 'Attack'; b.atkT = b.enraged ? 0.95 : 1.35;
+          const ba = Math.atan2(p.y - b.y, p.x - b.x);
+          const fan = activeMode === 'nightmare' ? [-0.32, -0.16, 0, 0.16, 0.32] : [-0.18, 0, 0.18];
+          fan.forEach(off => spawnEB(b.x, b.y + 28, Math.cos(ba + off) * 245, Math.sin(ba + off) * 245, Math.round(18 * modeEnemyMult()), '#f43f5e', 5.5));
+        }
+      }
+    }
+
+    if (!['survival', 'bossrush', 'training'].includes(activeMode) && enemies.length === 0 && !activeBoss) {
+      state.stats.wavesCleared++; advanceMissions('wavesCleared', 1);
+      if (p.ship.id === 'celestial' && activeMode !== 'lowhealth' && activeMode !== 'nodamage') p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.12));
+      if (activeMode === 'minibossrush') {
+        if (match.wave < 10) spawnMiniBossWave(match.wave + 1);
+        else { finishBattle(true); return; }
+      } else if (match.wave < match.maxWaves) {
+        spawnWave(activeMode === 'classic' ? match.stage : 1, match.wave + 1);
+      } else { finishBattle(true); return; }
+    }
+
+    for (let i = 0; i < MAX_EB; i++) {
+      const b = ebPool[i]; if (!b.active) continue; b.age += dt * tSc;
+      if (b.kind === 'bee') { const a = Math.atan2(p.y - b.y, p.x - b.x); b.vx += Math.cos(a) * 260 * dt * tSc; b.vy += Math.sin(a) * 260 * dt * tSc; const sp = Math.hypot(b.vx, b.vy); if (sp > 235) { b.vx = (b.vx / sp) * 235; b.vy = (b.vy / sp) * 235; } b.x += (b.vx + Math.cos(b.age * b.freq) * b.amp * 0.4) * dt * tSc; b.y += b.vy * dt * tSc; }
+      else if (b.kind === 'sine') { b.x += (b.baseVx + Math.cos(b.age * b.freq) * b.amp) * dt * tSc; b.y += b.vy * dt * tSc; }
+      else if (b.kind === 'orbit' && activeBoss) { const oa = b.age * b.freq; b.x = activeBoss.x + Math.cos(oa) * b.amp; b.y = activeBoss.y + Math.sin(oa) * b.amp + b.age * 36; }
+      else if (b.kind === 'eclipse') { b.x += b.vx * dt * tSc; b.y += b.vy * dt * tSc; if (b.age >= b.explodeAt) { b.active = false; spawnBoom(b.x, b.y, '#fb923c', 16); for (let k = 0; k < b.childCount; k++) { const ka = (k / b.childCount) * Math.PI * 2; spawnEB(b.x, b.y, Math.cos(ka) * 220, Math.sin(ka) * 220, b.dmg, '#fde047', 5); } continue; } }
+      else { b.x += b.vx * dt * tSc; b.y += b.vy * dt * tSc; }
+      if (b.y > viewH + 35 || b.y < -35 || b.x < -35 || b.x > viewW + 35) { b.active = false; continue; }
+      if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + 14) { b.active = false; hurtPlayer(b.dmg, b.chill); }
+    }
+
+    const magR = (p.magT > 0 || p.ship.id === 'nebula') ? 240 : 105;
+    for (let i = 0; i < MAX_D; i++) {
+      const d = dPool[i]; if (!d.active) continue;
+      const dist = Math.hypot(p.x - d.x, p.y - d.y);
+      if (dist < magR) { const a = Math.atan2(p.y - d.y, p.x - d.x); d.x += Math.cos(a) * 380 * dt; d.y += Math.sin(a) * 380 * dt; }
+      else d.y += d.vy * dt;
+      if (dist < 28) {
+        d.active = false; sfx.reward();
+        if (d.type === 'gold') { match.gold += d.val; spawnTxt(p.x, p.y - 22, `+${d.val}G`, '#fde047'); }
+        else if (d.type === 'crystal') { match.crystal += d.val; spawnTxt(p.x, p.y - 22, `+${d.val} PL`, '#c084fc'); }
+        else if (d.type === 'power') { p.power = Math.min(3, p.power + 1); spawnTxt(p.x, p.y - 26, 'NÂNG ĐẠN!', '#38bdf8'); }
+        else if (d.type === 'heal' && activeMode !== 'lowhealth') { p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.25)); spawnTxt(p.x, p.y - 26, '+25% HP', '#4ade80'); }
+        else if (d.type === 'shield' && activeMode !== 'nodamage' && activeMode !== 'onelife') { p.shield = Math.min(p.maxShield, p.shield + 35); spawnTxt(p.x, p.y - 26, '+35 GIÁP', '#22d3ee'); }
+        else if (d.type === 'rapid') { p.rapidT = 6; spawnTxt(p.x, p.y - 26, 'SIÊU TỐC', '#fb923c'); }
+        else if (d.type === 'magnet') { p.magT = 8; spawnTxt(p.x, p.y - 26, 'NAM CHÂM', '#c084fc'); }
+        continue;
+      }
+      if (d.y > viewH + 30) d.active = false;
+    }
+
+    for (let i = 0; i < MAX_P; i++) { const pt = pPool[i]; if (pt.active) { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; if (pt.life <= 0) pt.active = false; } }
+    for (let i = 0; i < MAX_T; i++) { const tx = tPool[i]; if (tx.active) { tx.y -= 42 * dt; tx.life -= dt; if (tx.life <= 0) tx.active = false; } }
+
+    document.getElementById('hud-lives-tag').textContent = match.lives > 1 ? `(❤️x${match.lives})` : '';
+    document.getElementById('hud-hp-val').textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
+    document.getElementById('hud-hp-bar').style.width = `${(p.hp / p.maxHp) * 100}%`;
+    document.getElementById('hud-shield-val').textContent = `${Math.ceil(p.shield)}/${p.maxShield}`;
+    document.getElementById('hud-shield-bar').style.width = p.maxShield > 0 ? `${(p.shield / p.maxShield) * 100}%` : '0%';
+    document.getElementById('hud-wave-val').textContent = activeMode === 'classic' ? `MÀN ${match.stage} - W${match.wave}`
+      : match.timeLimit > 0 ? `⏱ ${Math.max(0, Math.ceil(match.timeLimit - match.elapsed))}s (W${match.wave})`
+      : activeMode === 'survival' ? `⏱ ${Math.floor(match.elapsed)}s (C${match.wave})`
+      : activeMode === 'bossrush' ? `BOSS #${match.bossKills + 1}`
+      : activeMode === 'minibossrush' ? `MINI #${match.wave}/10`
+      : activeMode === 'training' ? 'TỰ DO' : `WAVE ${match.wave}${match.maxWaves < 999 ? '/' + match.maxWaves : ''}`;
+    document.getElementById('hud-score-val').textContent = `${match.score.toLocaleString()} PTS`;
+    document.getElementById('hud-gold-val').textContent = match.gold.toLocaleString();
+    if (activeMode === 'training') { document.getElementById('train-dps').textContent = match.dps.toLocaleString(); document.getElementById('train-total').textContent = match.trainTotal.toLocaleString(); }
+    if (activeBoss) { const pct = Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100); document.getElementById('boss-hud-hp').textContent = `${Math.ceil(pct)}%`; document.getElementById('boss-hud-bar').style.width = `${pct}%`; }
+    skillSlots.forEach((sl, i) => { const m = document.getElementById(`hud-skill-cd-${i}`); if (sl.cdLeft > 0) { m.classList.remove('hidden'); m.textContent = `${Math.ceil(sl.cdLeft)}s`; } else m.classList.add('hidden'); });
+  }
+
+  function finishBattle(win) {
+    if (runState === 'ENDED') return; runState = 'ENDED';
+    if (activeMode === 'training') { returnLobby(); return; }
+    win ? sfx.win() : sfx.lose();
+
+    let bGold = 0, bDia = match.diamond, bCrys = match.crystal, bTok = match.token;
+    const rec = state.modeRecords[activeMode] || {};
+    const sec = Math.floor(match.elapsed);
+
+    if (win) {
+      rec.clears = (rec.clears || 0) + 1;
+      if (activeMode === 'classic') {
+        bGold = 180 + match.stage * 35;
+        if (match.stage % 5 === 0) bDia += 15;
+        if (match.stage % 10 === 0) { bDia += 30; bTok += 12; }
+        state.stats.stagesCleared = Math.max(state.stats.stagesCleared, match.stage);
+        if (match.stage >= state.campaignUnlocked && state.campaignUnlocked < 100) { state.campaignUnlocked = match.stage + 1; state.campaignSelected = state.campaignUnlocked; }
+        rec.bestStage = state.campaignUnlocked;
+      } else if (activeMode === 'timeattack') {
+        const rem = Math.max(0, 90 - sec);
+        match.score += rem * 120;
+        bGold = 600 + rem * 15; bDia += 45; bTok += 20;
+        if (!rec.bestClearSec || sec < rec.bestClearSec) rec.bestClearSec = sec;
+      } else if (activeMode === 'hardcore' || activeMode === 'nightmare') {
+        bGold = activeMode === 'nightmare' ? 2200 : 1400;
+        bDia += activeMode === 'nightmare' ? 95 : 55;
+        bCrys += activeMode === 'nightmare' ? 40 : 20;
+        bTok += 30;
+      } else if (activeMode === 'elitehunt') {
+        bGold = 900; bCrys += activeEventId === 'vip_shadow_elite' ? 60 : 35; bTok += activeEventId === 'vip_shadow_elite' ? 45 : 25;
+      } else if (activeMode === 'minibossrush') {
+        bGold = 1500; bDia += 65; bTok += 35;
+      } else if (activeMode === 'gauntlet') {
+        bGold = 1800; bDia += 75; bCrys += 30; bTok += 35;
+      } else if (activeMode === 'nodamage') {
+        bGold = 2500; bDia += 120; bCrys += 50; bTok += 50;
+      } else if (activeMode === 'limitedweapon') {
+        bGold = 1600; bDia += 70; bTok += 30;
+      } else if (activeMode === 'lowhealth') {
+        bGold = 1900; bDia += 85; bCrys += 35;
+      } else if (activeMode === 'randomchaos') {
+        bGold = 1700; bCrys += activeEventId === 'vip_chaos_festival' ? 50 : 30; bDia += 60;
+      }
+    }
+
+    if (activeMode === 'gauntlet' && !win && match.wave > 1) bGold += (match.wave - 1) * 140;
+    if (activeEventId === 'vip_golden_feast' && win) bDia += 30;
+    if (activeEventId === 'vip_galaxy_conquest') bCrys += 25;
+
+    rec.bestScore = Math.max(rec.bestScore || 0, match.score);
+    rec.bestWave = Math.max(rec.bestWave || 0, match.wave);
+    rec.bestTime = Math.max(rec.bestTime || 0, sec);
+    rec.bestKills = Math.max(rec.bestKills || 0, activeMode === 'bossrush' ? match.bossKills : activeMode === 'minibossrush' ? (win ? 10 : match.wave - 1) : match.kills);
+    state.modeRecords[activeMode] = rec;
+
+    const totG = match.gold + bGold;
+    if (totG > 0) give('gold', totG); if (bDia > 0) give('diamond', bDia); if (bCrys > 0) give('crystal', bCrys); if (bTok > 0) give('token', bTok);
+    if (match.score > state.stats.highScore) state.stats.highScore = match.score;
+    saveState();
+
+    const mInfo = GAME_MODES.find(m => m.id === activeMode);
+    document.getElementById('hud-layer').classList.add('hidden');
+    document.getElementById('end-layer').classList.remove('hidden');
+    document.getElementById('end-tag').textContent = `${mInfo ? mInfo.name.toUpperCase() : 'KẾT THÚC'} • ${win ? 'HOÀN THÀNH' : 'THẤT BẠI'}`;
+    document.getElementById('end-tag').style.color = win ? '#34d399' : '#fb7185';
+    document.getElementById('end-title').textContent = win ? 'CHIẾN THẮNG!' : 'PHI THUYỀN BỊ HẠ';
+    document.getElementById('end-sub').textContent = rec ? rec.recLabel ? rec.recLabel(rec) : mInfo.recLabel(rec) : '';
+    document.getElementById('end-score').textContent = match.score.toLocaleString();
+    document.getElementById('end-kills').textContent = `${match.kills} địch • W${match.wave} (${sec}s)`;
+    document.getElementById('end-gold').textContent = `+${totG.toLocaleString()}🪙`;
+    const ex = []; if (bDia > 0) ex.push(`+${bDia}💎`); if (bCrys > 0) ex.push(`+${bCrys}🔮`); if (bTok > 0) ex.push(`+${bTok}🎖️`);
+    document.getElementById('end-bonus').textContent = ex.length ? ex.join(' | ') : 'Không';
+
+    const nextBtn = document.getElementById('btn-end-next');
+    if (activeMode === 'onelife') { nextBtn.textContent = '📜 CHỌN CHẾ ĐỘ'; nextBtn.onclick = () => { returnLobby(); openModal('modal-modes'); }; }
+    else { nextBtn.textContent = (win && activeMode === 'classic') ? `▶ MÀN ${state.campaignSelected}` : '↻ CHƠI LẠI'; nextBtn.onclick = () => startBattle(activeMode, activeEventId); }
+  }
+
+  function togglePause() {
+    if (runState === 'PLAYING') { runState = 'PAUSED'; document.getElementById('pause-layer').classList.remove('hidden'); }
+    else if (runState === 'PAUSED') { runState = 'PLAYING'; document.getElementById('pause-layer').classList.add('hidden'); }
+  }
+  function returnLobby() {
+    runState = 'MENU'; activeBoss = null;
+    ['hud-layer', 'pause-layer', 'end-layer', 'wave-banner', 'chaos-hud'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById('menu-layer').classList.remove('hidden');
+    syncLobbyUI();
+  }
+
+  function renderFrame(dt, now) {
+    ctx.save();
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    const bg = ctx.createLinearGradient(0, 0, 0, viewH);
+    bg.addColorStop(0, '#04060e'); bg.addColorStop(0.55, '#0b1126'); bg.addColorStop(1, '#04060e');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, viewW, viewH);
+
+    if (!lowQuality) {
+      const neb = ctx.createRadialGradient(viewW * 0.5, viewH * 0.48, 10, viewW * 0.5, viewH * 0.48, 220);
+      neb.addColorStop(0, 'rgba(251,191,36,0.08)'); neb.addColorStop(1, 'rgba(251,191,36,0)');
+      ctx.fillStyle = neb; ctx.fillRect(0, 0, viewW, viewH);
+    }
+
+    ctx.fillStyle = '#fde68a';
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i]; s.y += 45 * s.z * dt;
+      if (s.y > viewH) { s.y = 0; s.x = Math.random() * viewW; }
+      ctx.globalAlpha = 0.22 + s.z * 0.32; ctx.fillRect(s.x, s.y, s.size, s.size);
+    }
+    ctx.globalAlpha = 1;
+
+    if (runState === 'PLAYING' || runState === 'PAUSED') {
+      const p = player;
+      telegraphs.forEach(tg => {
+        ctx.save(); ctx.strokeStyle = tg.color; ctx.fillStyle = tg.color;
+        if (tg.type === 'vline') { ctx.globalAlpha = 0.14; ctx.fillRect(tg.x - tg.w * 0.5, 0, tg.w, viewH); ctx.globalAlpha = 0.75; ctx.setLineDash([6, 4]); ctx.strokeRect(tg.x - tg.w * 0.5, 0, tg.w, viewH); }
+        else { ctx.globalAlpha = 0.18; ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 0.85; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.restore();
+      });
+      shockwaves.forEach(sw => { ctx.strokeStyle = sw.color; ctx.lineWidth = 3; ctx.globalAlpha = Math.max(0, sw.life * 2); ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke(); });
+      ctx.globalAlpha = 1;
+      if (p.beamT > 0) { const bw = 64 * (p.beamT / 1.5), g = ctx.createLinearGradient(p.x - bw, 0, p.x + bw, 0); g.addColorStop(0, 'rgba(244,63,94,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.95)'); g.addColorStop(1, 'rgba(244,63,94,0)'); ctx.fillStyle = g; ctx.fillRect(p.x - bw, 0, bw * 2, p.y); }
+      p.activeDrones.forEach((d, i) => { ctx.fillStyle = d.color; ctx.beginPath(); ctx.arc(p.x + (i === 0 ? -34 : 34), p.y + 6, 7, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.5; ctx.stroke(); });
+      if (p.droneT > 0) { drawShip(ctx, SHIPS[1], p.x - 46, p.y + 8, 0.38, now); drawShip(ctx, SHIPS[1], p.x + 46, p.y + 8, 0.38, now); }
+      drawShip(ctx, p.ship, p.x, p.y, 1, now, p.shieldT > 0, p.ghostT > 0);
+
+      for (let i = 0; i < MAX_B; i++) { const b = bPool[i]; if (!b.active) continue; ctx.fillStyle = b.color; ctx.beginPath(); if (b.kind === 'laser') ctx.roundRect(b.x - b.r * 0.5, b.y - b.r * 2.2, b.r, b.r * 4.4, 3); else ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); }
+      for (let i = 0; i < enemies.length; i++) {
+        const e = enemies[i], ex = e.x + (e.kbX || 0), ey = e.y + (e.kbY || 0);
+        ctx.save(); ctx.translate(ex, ey);
+        if (e.kind.startsWith('meteor')) { ctx.rotate(e.rot || 0); ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2; ctx.beginPath(); for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2, r = e.radius * (k % 2 === 0 ? 1 : 0.8); k === 0 ? ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        else if (e.kind === 'dummy') { ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, e.radius, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.fillStyle = e.color; ctx.beginPath(); ctx.moveTo(0, e.radius); ctx.lineTo(e.radius * 0.85, -e.radius * 0.35); ctx.lineTo(0, -e.radius * 0.85); ctx.lineTo(-e.radius * 0.85, -e.radius * 0.35); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fef08a'; ctx.fillRect(-5, 2, 3, 4); ctx.fillRect(2, 2, 3, 4); }
+        ctx.restore();
+        if (e.kind === 'elite' || e.kind === 'miniboss') {
+          const bw = e.radius * 2;
+          ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(ex - bw * 0.5, ey - e.radius - 9, bw, 4);
+          ctx.fillStyle = e.kind === 'miniboss' ? '#fb923c' : '#fde047'; ctx.fillRect(ex - bw * 0.5, ey - e.radius - 9, bw * Math.max(0, e.hp / e.maxHp), 4);
+        }
+      }
+      mirages.forEach(mr => { ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = mr.color; ctx.beginPath(); ctx.arc(mr.x, mr.y, 24, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+      if (activeBoss) drawBoss(ctx, activeBoss.cfg, activeBoss.x, activeBoss.y, activeBoss.radius, 1, now, activeBoss.enraged);
+      beams.forEach(bm => { ctx.save(); ctx.globalAlpha = Math.min(1, bm.life * 2.5); ctx.fillStyle = bm.color; ctx.fillRect(bm.x - bm.w * 0.5, 0, bm.w, viewH); ctx.fillStyle = '#fff'; ctx.fillRect(bm.x - bm.w * 0.18, 0, bm.w * 0.36, viewH); ctx.restore(); });
+      for (let i = 0; i < MAX_EB; i++) { const b = ebPool[i]; if (!b.active) continue; ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.4, 0, Math.PI * 2); ctx.fill(); }
+      for (let i = 0; i < MAX_D; i++) { const d = dPool[i]; if (!d.active) continue; ctx.save(); ctx.translate(d.x, d.y); if (d.type === 'gold') { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill(); } else if (d.type === 'crystal') { ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(7, 0); ctx.lineTo(0, 9); ctx.lineTo(-7, 0); ctx.closePath(); ctx.fill(); } else { ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.roundRect(-10, -10, 20, 20, 5); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(d.type[0].toUpperCase(), 0, 1); } ctx.restore(); }
+      for (let i = 0; i < MAX_P; i++) { const pt = pPool[i]; if (pt.active) { ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); } }
+      ctx.globalAlpha = 1; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      for (let i = 0; i < MAX_T; i++) { const tx = tPool[i]; if (tx.active) { ctx.fillStyle = tx.color; ctx.fillText(tx.text, tx.x, tx.y); } }
+      if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.45})`; ctx.fillRect(0, 0, viewW, viewH); }
+    }
+    ctx.restore();
+  }
+
+  /* ================= 8. MODALS (15 MODES + CLEAN SHOP) ================= */
+  const modal = document.getElementById('dynamic-modal'), mTitle = document.getElementById('dyn-modal-title'), mTabs = document.getElementById('dyn-modal-tabs'), mBody = document.getElementById('dyn-modal-body');
+  let curTab = 'all', spinning = false, resetArmed = false;
+
+  function openModal(id, tab = 'all') {
+    sfx.click(); curTab = tab; resetArmed = false;
+    modal.classList.remove('hidden'); mTabs.classList.add('hidden'); mTabs.innerHTML = ''; mBody.innerHTML = '';
+    syncCurrencies();
+    const map = {
+      'modal-modes': renderModes, 'modal-giftcode': renderGiftcode, 'modal-spin': renderSpin,
+      'modal-hangar': renderHangar, 'modal-weapons': renderWeapons, 'modal-skills': renderSkills,
+      'modal-equip': renderEquip, 'modal-drones': renderDrones, 'modal-shop': renderShop,
+      'modal-missions': renderMissions, 'modal-achievements': renderAch, 'modal-events': renderEvents,
+      'modal-bosses': renderBosses, 'modal-stats': renderStats, 'modal-settings': renderSettings
+    };
+    if (map[id]) map[id]();
+  }
+
+  function buildTabs(list, active, cb) {
+    mTabs.classList.remove('hidden'); mTabs.innerHTML = '';
+    list.forEach(t => { const b = document.createElement('button'); b.className = `tab-chip ${t.key === active ? 'active' : ''}`; b.textContent = t.label; b.onclick = () => { sfx.click(); cb(t.key); }; mTabs.appendChild(b); });
+  }
+
+  function renderModes() {
+    mTitle.textContent = '15 CHẾ ĐỘ CHƠI ĐỘC LẬP'; mBody.innerHTML = '';
+    const diffBar = document.createElement('div'); diffBar.className = 'card active-border'; diffBar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;';
+    diffBar.innerHTML = `<b style="font-size:11px;color:#fde047;">⚔️ CẤP ĐỘ KHÓ CHUNG:</b>`;
+    const dBtns = document.createElement('div'); dBtns.style.cssText = 'display:flex;gap:4px;';
+    [['normal', 'Thường'], ['hard', 'Khó'], ['nightmare', 'Cực Khó']].forEach(([k, l]) => {
+      const b = document.createElement('button'); b.className = state.settings.difficulty === k ? 'btn btn-gold' : 'btn'; b.style.padding = '4px 9px'; b.textContent = l;
+      b.onclick = () => { state.settings.difficulty = k; saveState(); renderModes(); }; dBtns.appendChild(b);
+    });
+    diffBar.appendChild(dBtns); mBody.appendChild(diffBar);
+
+    GAME_MODES.forEach(m => {
+      const rec = state.modeRecords[m.id] || {}, sel = state.selectedMode === m.id;
+      const c = document.createElement('div'); c.className = `card ${sel ? 'active-border' : ''}`; c.style.borderLeft = `4px solid ${m.col}`;
+      c.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="font-size:13px;color:${m.col};">${m.num}. ${m.name} (${m.vi})</b>
+          <span style="font-size:9px;font-weight:900;background:rgba(0,0,0,0.6);border:1px solid ${m.col};color:${m.col};padding:1px 6px;border-radius:4px;">${m.badge}</span>
+        </div>
+        <div style="font-size:10px;color:#cbd5e1;margin:3px 0;">${m.rules}</div>
+        <div style="font-size:10px;color:#94a3b8;">✔ <b>Thắng:</b> ${m.winCond} • ✖ <b>Thua:</b> ${m.loseCond}</div>
+        <div style="font-size:10px;font-weight:800;color:#fde047;margin:3px 0 6px;">🏆 Kỷ lục: ${m.recLabel(rec)}</div>
+      `;
+      const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;';
+      if (m.id === 'classic') {
+        const s = document.createElement('select'); s.style.cssText = 'flex:1;background:#060c1f;color:#fde047;border:1px solid #fbbf24;border-radius:8px;padding:6px;font-size:11px;font-weight:700;';
+        for (let i = 1; i <= state.campaignUnlocked; i++) { const o = document.createElement('option'); o.value = i; o.textContent = `Màn ${i}${i % 10 === 0 ? ' [BOSS]' : i % 5 === 0 ? ' [MINI]' : ''}`; if (i === state.campaignSelected) o.selected = true; s.appendChild(o); }
+        s.onchange = () => { state.campaignSelected = Number(s.value); state.selectedMode = 'classic'; saveState(); };
+        row.appendChild(s);
+      }
+      const go = document.createElement('button'); go.className = 'btn btn-gold'; if (m.id !== 'classic') go.style.width = '100%';
+      go.textContent = `▶ CHƠI ${m.vi.toUpperCase()}`;
+      go.onclick = () => { state.selectedMode = m.id; saveState(); startBattle(m.id); };
+      row.appendChild(go); c.appendChild(row); mBody.appendChild(c);
+    });
+  }
+
+  function renderGiftcode() {
+    mTitle.textContent = 'TRUNG TÂM GIFTCODE VIP'; mBody.innerHTML = '';
+    const top = document.createElement('div'); top.className = 'card active-border'; top.style.cssText = 'display:flex;flex-direction:column;gap:7px;';
+    top.innerHTML = `<b style="font-size:12px;color:#fde047;">🎁 NHẬP MÃ QUÀ TẶNG VIP</b><div style="display:flex;gap:6px;"><input id="code-inp" class="vip-input" placeholder="TAUCHIEN, VIP1, VIP2, VIP3, DUCMC..." style="text-transform:uppercase;"><button id="code-go" class="btn btn-gold">NHẬN</button></div>`;
+    mBody.appendChild(top);
+    const listC = document.createElement('div'); listC.className = 'card'; listC.style.cssText = 'display:flex;flex-direction:column;gap:5px;';
+    Object.entries(VIP_GIFTCODES).forEach(([code, r]) => {
+      const used = state.redeemedCodes.includes(code);
+      const row = document.createElement('div'); row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 7px;background:rgba(6,10,22,0.85);border-radius:8px;';
+      row.innerHTML = `<div><b style="font-size:12px;color:${used ? '#64748b' : '#fde047'};">${code}</b><div style="font-size:10px;color:#94a3b8;">${r.label}</div></div>`;
+      const btn = document.createElement('button'); btn.className = used ? 'btn' : 'btn btn-vip'; btn.disabled = used; btn.style.padding = '4px 9px'; btn.textContent = used ? 'ĐÃ DÙNG' : 'ĐỔI';
+      btn.onclick = () => redeemGiftcode(code); row.appendChild(btn); listC.appendChild(row);
+    });
+    mBody.appendChild(listC);
+    document.getElementById('code-go').onclick = () => redeemGiftcode(document.getElementById('code-inp').value);
+  }
+
+  function redeemGiftcode(raw) {
+    const code = String(raw || '').trim().toUpperCase();
+    if (!code) { toast('Nhập mã Giftcode!', '#f43f5e'); return; }
+    if (state.redeemedCodes.includes(code)) { toast(`Mã ${code} đã dùng!`, '#f43f5e'); return; }
+    const r = VIP_GIFTCODES[code]; if (!r) { toast('Mã không hợp lệ!', '#f43f5e'); return; }
+    state.redeemedCodes.push(code);
+    if (r.gold) give('gold', r.gold); if (r.diamond) give('diamond', r.diamond); if (r.crystal) give('crystal', r.crystal); if (r.token) give('token', r.token);
+    if (r.shipId && !state.unlockedShips.includes(r.shipId)) { state.unlockedShips.push(r.shipId); state.selectedShip = r.shipId; }
+    if (r.weaponId && !state.unlockedWeapons.includes(r.weaponId)) { state.unlockedWeapons.push(r.weaponId); state.selectedWeapon = r.weaponId; }
+    saveState(); sfx.win(); toast(`🎉 Nhận quà ${code} thành công!`, '#34d399'); renderGiftcode();
+  }
+
+  function renderSpin() {
+    mTitle.textContent = 'VÒNG QUAY MAY MẮN VIP'; mBody.innerHTML = '';
+    const free = state.lastFreeSpinDate !== todayKey();
+    const card = document.createElement('div'); card.className = 'card active-border';
+    card.innerHTML = `<div style="text-align:center;font-size:12px;font-weight:800;color:#fde047;">🎰 QUAY THƯỞNG HOÀNG GIA (1 FREE/NGÀY HOẶC 100 💎)</div><div class="spin-grid">${SPIN_PRIZES.map((p, i) => `<div class="spin-cell" id="sp-${i}"><div style="font-size:18px;">${p.icon}</div><div style="color:${p.color};">${p.label}</div></div>`).join('')}</div>`;
+    const btn = document.createElement('button'); btn.className = free ? 'btn btn-success' : 'btn btn-gold'; btn.style.cssText = 'width:100%;padding:11px;';
+    btn.textContent = free ? '🎁 QUAY MIỄN PHÍ' : '💎 QUAY NGAY (100 KC)';
+    btn.onclick = () => {
+      if (spinning) return;
+      if (free) { state.lastFreeSpinDate = todayKey(); saveState(); } else if (!spend('diamond', 100)) return;
+      spinning = true; btn.disabled = true;
+      const winIdx = Math.floor(Math.random() * SPIN_PRIZES.length), steps = 18 + winIdx; let s = 0;
+      const tm = setInterval(() => {
+        document.querySelectorAll('.spin-cell').forEach(c => c.classList.remove('lit'));
+        const el = document.getElementById(`sp-${s % SPIN_PRIZES.length}`); if (el) el.classList.add('lit'); sfx.click();
+        if (s >= steps) { clearInterval(tm); spinning = false; const pr = SPIN_PRIZES[winIdx]; give(pr.curr, pr.val); sfx.win(); toast(`🎉 Trúng ${pr.label}!`, '#fde047'); setTimeout(renderSpin, 500); }
+        s++;
+      }, 75);
+    };
+    card.appendChild(btn); mBody.appendChild(card);
+  }
+
+  function renderHangar() {
+    mTitle.textContent = `KHO TÀU (${state.unlockedShips.length}/20)`; mBody.innerHTML = '';
+    buildTabs(['all', 'Common', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Supreme'].map(r => ({ key: r, label: r === 'all' ? 'Tất Cả' : r })), curTab, k => openModal('modal-hangar', k));
+    (curTab === 'all' ? SHIPS : SHIPS.filter(s => s.rarity === curTab)).forEach(s => {
+      const ok = state.unlockedShips.includes(s.id), sel = state.selectedShip === s.id, lv = state.shipLevels[s.id] || 1, upC = 200 * lv;
+      const c = document.createElement('div'); c.className = `card ${sel ? 'active-border' : ''}`; c.style.cssText = 'display:flex;gap:9px;align-items:center;';
+      const mc = document.createElement('canvas'); mc.width = 60; mc.height = 60; mc.style.cssText = 'background:#030714;border-radius:9px;flex-shrink:0;'; drawShip(mc.getContext('2d'), s, 30, 32, 0.8, 1);
+      const info = document.createElement('div'); info.style.flex = '1';
+      info.innerHTML = `<div><b style="font-size:12px;">${s.name}</b> <span class="rar-${s.rarity}" style="font-size:9px;font-weight:800;border:1px solid;padding:0 4px;border-radius:4px;">${s.rarity}</span> ${ok ? `<span style="font-size:10px;color:#38bdf8;font-weight:800;">LV.${lv}</span>` : ''}</div><div style="font-size:10px;color:#fde047;">★ ${s.special}</div><div style="font-size:10px;color:#94a3b8;">HP:${Math.round(s.hp * (1 + (lv - 1) * 0.12))} DMG:${Math.round(s.dmg * (1 + (lv - 1) * 0.14))} CRIT:${s.crit}%</div>`;
+      const act = document.createElement('div'); act.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+      if (!ok) { const b = document.createElement('button'); b.className = 'btn btn-gold'; b.textContent = `${s.cost} ${currLbl(s.curr).split(' ')[0]}`; b.onclick = () => { if (spend(s.curr, s.cost)) { state.unlockedShips.push(s.id); state.selectedShip = s.id; saveState(); sfx.reward(); toast(`Mở khóa ${s.name}!`); renderHangar(); } }; act.appendChild(b); }
+      else { const eb = document.createElement('button'); eb.className = sel ? 'btn' : 'btn btn-success'; eb.disabled = sel; eb.textContent = sel ? 'ĐANG DÙNG' : 'CHỌN'; eb.onclick = () => { state.selectedShip = s.id; saveState(); sfx.click(); renderHangar(); }; const ub = document.createElement('button'); ub.className = 'btn'; ub.disabled = lv >= 30; ub.textContent = lv >= 30 ? 'MAX' : `Nâng (${upC}🪙)`; ub.onclick = () => { if (spend('gold', upC)) { state.shipLevels[s.id] = lv + 1; state.stats.upgradesDone++; advanceMissions('upgradesDone', 1); saveState(); sfx.reward(); renderHangar(); } }; act.append(eb, ub); }
+      c.append(mc, info, act); mBody.appendChild(c);
+    });
+  }
+
+  function renderWeapons() {
+    mTitle.textContent = `VŨ KHÍ (${state.unlockedWeapons.length}/15)`; mBody.innerHTML = '';
+    WEAPONS.forEach(w => {
+      const ok = state.unlockedWeapons.includes(w.id), sel = state.selectedWeapon === w.id, lv = state.weaponLevels[w.id] || 1, upC = 180 * lv;
+      const c = document.createElement('div'); c.className = `card ${sel ? 'active-border' : ''}`; c.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+      c.innerHTML = `<div><b style="font-size:12px;color:${w.color};">${w.name}</b> ${ok ? `<span style="font-size:10px;color:#38bdf8;">LV.${lv}</span>` : ''}<div style="font-size:10px;color:#94a3b8;">${w.desc} • DMG x${(w.dmgMult * (1 + (lv - 1) * 0.12)).toFixed(2)}</div></div>`;
+      const act = document.createElement('div'); act.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+      if (!ok) { const b = document.createElement('button'); b.className = 'btn btn-gold'; b.textContent = `${w.cost} ${currLbl(w.curr).split(' ')[0]}`; b.onclick = () => { if (spend(w.curr, w.cost)) { state.unlockedWeapons.push(w.id); state.selectedWeapon = w.id; saveState(); sfx.reward(); renderWeapons(); } }; act.appendChild(b); }
+      else { const eb = document.createElement('button'); eb.className = sel ? 'btn' : 'btn btn-success'; eb.disabled = sel; eb.textContent = sel ? 'ĐÃ LẮP' : 'LẮP'; eb.onclick = () => { state.selectedWeapon = w.id; saveState(); renderWeapons(); }; const ub = document.createElement('button'); ub.className = 'btn'; ub.disabled = lv >= 25; ub.textContent = lv >= 25 ? 'MAX' : `Nâng (${upC}🪙)`; ub.onclick = () => { if (spend('gold', upC)) { state.weaponLevels[w.id] = lv + 1; state.stats.upgradesDone++; advanceMissions('upgradesDone', 1); saveState(); sfx.reward(); renderWeapons(); } }; act.append(eb, ub); }
+      c.appendChild(act); mBody.appendChild(c);
+    });
+  }
+
+  function renderSkills() {
+    mTitle.textContent = '12 KỸ NĂNG CHỦ ĐỘNG'; mBody.innerHTML = '';
+    SKILLS.forEach(sk => {
+      const idx = state.equippedSkills.indexOf(sk.id), lv = state.skillLevels[sk.id] || 1, upC = 250 * lv;
+      const c = document.createElement('div'); c.className = `card ${idx !== -1 ? 'active-border' : ''}`; c.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+      c.innerHTML = `<div><b style="font-size:12px;color:${sk.color};">${sk.icon} ${sk.name}</b> <span style="font-size:10px;">LV.${lv}</span> ${idx !== -1 ? `<span style="font-size:9px;background:#b45309;color:#fde047;padding:0 5px;border-radius:4px;">Ô ${idx+1}</span>` : ''}<div style="font-size:10px;color:#94a3b8;">${sk.desc} • CD ${(sk.cd * Math.pow(0.96, lv - 1)).toFixed(1)}s</div></div>`;
+      const act = document.createElement('div'); act.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+      const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:3px;';
+      [0, 1, 2].forEach(sI => { const sb = document.createElement('button'); sb.className = state.equippedSkills[sI] === sk.id ? 'btn btn-gold' : 'btn'; sb.style.padding = '3px 6px'; sb.textContent = `Ô${sI+1}`; sb.onclick = () => { const prev = state.equippedSkills.indexOf(sk.id); if (prev !== -1) { const t = state.equippedSkills[sI]; state.equippedSkills[sI] = sk.id; state.equippedSkills[prev] = t; } else state.equippedSkills[sI] = sk.id; saveState(); renderSkills(); }; row.appendChild(sb); });
+      const ub = document.createElement('button'); ub.className = 'btn'; ub.disabled = lv >= 15; ub.textContent = lv >= 15 ? 'MAX' : `Nâng (${upC}🪙)`; ub.onclick = () => { if (spend('gold', upC)) { state.skillLevels[sk.id] = lv + 1; state.stats.upgradesDone++; advanceMissions('upgradesDone', 1); saveState(); sfx.reward(); renderSkills(); } };
+      act.append(row, ub); c.appendChild(act); mBody.appendChild(c);
+    });
+  }
+
+  function renderEquip() {
+    mTitle.textContent = 'TRANG BỊ (8 SLOT)'; mBody.innerHTML = '';
+    EQUIP_SLOTS.forEach(eq => {
+      const it = state.equipment[eq.id], rName = EQUIP_RARITIES[it.rarityIdx], val = Math.round(eq.perLv * it.level * (1 + it.rarityIdx * 0.35) * 10) / 10, upC = 220 * it.level * (it.rarityIdx + 1);
+      const c = document.createElement('div'); c.className = `card ${it.equipped ? 'active-border' : ''}`; c.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+      c.innerHTML = `<div><b style="font-size:12px;">${eq.icon} ${eq.vi}</b> ${it.owned ? `<span class="rar-${rName}" style="font-size:9px;font-weight:800;border:1px solid;padding:0 4px;border-radius:4px;">${rName} LV.${it.level}/5</span>` : ''}<div style="font-size:10px;color:#94a3b8;">${it.owned ? `+${val} ${eq.unit}` : `Chế tạo: +${eq.perLv} ${eq.unit}/lv`}</div></div>`;
+      const act = document.createElement('div'); act.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+      if (!it.owned) { const b = document.createElement('button'); b.className = 'btn btn-gold'; b.textContent = 'Tạo (300🪙)'; b.onclick = () => { if (spend('gold', 300)) { it.owned = true; it.equipped = true; saveState(); sfx.reward(); renderEquip(); } }; act.appendChild(b); }
+      else {
+        const tb = document.createElement('button'); tb.className = it.equipped ? 'btn btn-danger' : 'btn btn-success'; tb.textContent = it.equipped ? 'THÁO' : 'LẮP'; tb.onclick = () => { it.equipped = !it.equipped; saveState(); renderEquip(); };
+        const ub = document.createElement('button'); ub.className = 'btn';
+        if (it.level < 5) { ub.textContent = `Nâng (${upC}🪙)`; ub.onclick = () => { if (spend('gold', upC)) { it.level++; state.stats.upgradesDone++; advanceMissions('upgradesDone', 1); saveState(); sfx.reward(); renderEquip(); } }; }
+        else if (it.rarityIdx < 4) { const eC = 20 * (it.rarityIdx + 1); ub.className = 'btn btn-gold'; ub.textContent = `Đột phá (${eC}🔮)`; ub.onclick = () => { if (spend('crystal', eC)) { it.rarityIdx++; it.level = 1; state.stats.upgradesDone++; advanceMissions('upgradesDone', 1); saveState(); sfx.reward(); renderEquip(); } }; }
+        else { ub.disabled = true; ub.textContent = 'MAX'; }
+        act.append(tb, ub);
+      }
+      c.appendChild(act); mBody.appendChild(c);
+    });
+  }
+
+  function renderDrones() {
+    mTitle.textContent = `DRONE (${state.equippedDrones.length}/2)`; mBody.innerHTML = '';
+    DRONES.forEach(d => {
+      const ok = state.unlockedDrones.includes(d.id), eq = state.equippedDrones.includes(d.id), lv = state.droneLevels[d.id] || 1, upC = 240 * lv;
+      const c = document.createElement('div'); c.className = `card ${eq ? 'active-border' : ''}`; c.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+      c.innerHTML = `<div><b style="font-size:12px;color:${d.color};">${d.name}</b> <span class="rar-${d.rarity}" style="font-size:9px;font-weight:800;border:1px solid;padding:0 4px;border-radius:4px;">${d.rarity}</span> ${ok ? `<span style="font-size:10px;">LV.${lv}</span>` : ''}<div style="font-size:10px;color:#94a3b8;">${d.role} • ${d.bonus}</div></div>`;
+      const act = document.createElement('div'); act.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+      if (!ok) { const b = document.createElement('button'); b.className = 'btn btn-gold'; b.textContent = `${d.cost} ${currLbl(d.curr).split(' ')[0]}`; b.onclick = () => { if (spend(d.curr, d.cost)) { state.unlockedDrones.push(d.id); if (state.equippedDrones.length < 2) state.equippedDrones.push(d.id); saveState(); sfx.reward(); renderDrones(); } }; act.appendChild(b); }
+      else { const eb = document.createElement('button'); eb.className = eq ? 'btn btn-danger' : 'btn btn-success'; eb.textContent = eq ? 'THU' : 'DÙNG'; eb.onclick = () => { if (eq) state.equippedDrones = state.equippedDrones.filter(x => x !== d.id); else { if (state.equippedDrones.length >= 2) state.equippedDrones.shift(); state.equippedDrones.push(d.id); } saveState(); renderDrones(); }; const ub = document.createElement('button'); ub.className = 'btn'; ub.disabled = lv >= 20; ub.textContent = lv >= 20 ? 'MAX' : `Nâng (${upC}🪙)`; ub.onclick = () => { if (spend('gold', upC)) { state.droneLevels[d.id] = lv + 1; state.stats.upgradesDone++; advanceMissions('upgradesDone', 1); saveState(); sfx.reward(); renderDrones(); } }; act.append(eb, ub); }
+      c.appendChild(act); mBody.appendChild(c);
+    });
+  }
+
+  function renderShop() {
+    mTitle.textContent = 'CỬA HÀNG TÀI NGUYÊN'; mBody.innerHTML = ''; syncCurrencies();
+    const offers = [
+      { title: 'Túi Vàng (+1,000🪙)', desc: 'Nâng cấp tàu, vũ khí, trang bị.', costC: 'diamond', cost: 20, giveC: 'gold', give: 1000 },
+      { title: 'Kho Vàng VIP (+3,500🪙)', desc: 'Gói vàng ưu đãi Kim Cương.', costC: 'diamond', cost: 55, giveC: 'gold', give: 3500 },
+      { title: 'Tinh Pha Lê (+25🔮)', desc: 'Đột phá trang bị & tàu Mythic.', costC: 'diamond', cost: 40, giveC: 'crystal', give: 25 },
+      { title: 'Huy Hiệu VIP (+20🎖️)', desc: 'Mở khóa chiến hạm Supreme.', costC: 'crystal', cost: 35, giveC: 'token', give: 20 },
+      { title: 'Đổi +15 Kim Cương (💎)', desc: 'Quy đổi 1,500 Vàng lấy 15 KC.', costC: 'gold', cost: 1500, giveC: 'diamond', give: 15 },
+      { title: 'Đổi +10 Pha Lê (🔮)', desc: 'Quy đổi 2,000 Vàng lấy 10 Pha Lê.', costC: 'gold', cost: 2000, giveC: 'crystal', give: 10 },
+      { title: 'Rương Trang Bị Ngẫu Nhiên', desc: 'Tăng cấp 1 trang bị đang sở hữu.', costC: 'diamond', cost: 30, special: 'equip' }
+    ];
+    offers.forEach(o => {
+      const c = document.createElement('div'); c.className = 'card'; c.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+      c.innerHTML = `<div><b style="font-size:12px;">${o.title}</b><div style="font-size:10px;color:#94a3b8;">${o.desc}</div></div>`;
+      const b = document.createElement('button'); b.className = 'btn btn-gold'; b.textContent = `${o.cost} ${currLbl(o.costC).split(' ')[0]}`;
+      b.onclick = () => {
+        if (!spend(o.costC, o.cost)) return;
+        if (o.special === 'equip') {
+          const own = EQUIP_SLOTS.filter(e => state.equipment[e.id].owned);
+          if (own.length) { const it = state.equipment[own[Math.floor(Math.random() * own.length)].id]; if (it.level < 5) it.level++; else if (it.rarityIdx < 4) it.rarityIdx++; saveState(); toast('Nâng cấp trang bị thành công!', '#34d399'); }
+          else { give('gold', 800); toast('Hoàn lại +800🪙'); }
+        } else { give(o.giveC, o.give); toast(`-${o.cost}${currLbl(o.costC).split(' ')[0]} → +${o.give}${currLbl(o.giveC).split(' ')[0]}`, '#34d399'); }
+        sfx.reward(); renderShop();
+      };
+      c.appendChild(b); mBody.appendChild(c);
+    });
+  }
+
+  function renderMissions() {
+    mTitle.textContent = 'NHIỆM VỤ'; mBody.innerHTML = '';
+    buildTabs([{ key: 'all', label: 'Tất Cả' }, { key: 'daily', label: 'Ngày' }, { key: 'weekly', label: 'Tuần' }, { key: 'combat', label: 'Chiến Đấu' }, { key: 'boss', label: 'Boss' }, { key: 'upgrade', label: 'Nâng Cấp' }], curTab, k => openModal('modal-missions', k));
+    (curTab === 'all' ? state.missions : state.missions.filter(m => m.cat === curTab)).forEach(m => {
+      const done = m.progress >= m.target, pct = Math.min(100, (m.progress / m.target) * 100);
+      const c = document.createElement('div'); c.className = 'card'; c.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+      c.innerHTML = `<div style="flex:1;"><b style="font-size:12px;">${m.title}</b><div style="font-size:10px;color:#94a3b8;">${m.desc} (${m.progress}/${m.target})</div><div class="bar-bg" style="margin:4px 0;height:4px;"><div class="bar-fill" style="width:${pct}%;background:#fbbf24;"></div></div><div style="font-size:10px;color:#fde047;">+${m.reward} ${currLbl(m.curr)}</div></div>`;
+      const b = document.createElement('button');
+      if (m.claimed) { b.className = 'btn'; b.disabled = true; b.textContent = 'ĐÃ NHẬN'; }
+      else if (done) { b.className = 'btn btn-gold'; b.textContent = 'NHẬN'; b.onclick = () => { if (m.claimed) return; m.claimed = true; give(m.curr, m.reward); sfx.reward(); renderMissions(); }; }
+      else { b.className = 'btn'; b.disabled = true; b.textContent = `${Math.floor(pct)}%`; }
+      c.appendChild(b); mBody.appendChild(c);
+    });
+  }
+
+  function renderAch() {
+    mTitle.textContent = `THÀNH TỰU (${state.achievements.filter(a => a.claimed).length}/30)`; mBody.innerHTML = '';
+    buildTabs([{ key: 'all', label: 'Tất Cả' }, { key: 'combat', label: 'Chiến Đấu' }, { key: 'survival', label: 'Sinh Tồn' }, { key: 'boss', label: 'Boss' }, { key: 'collect', label: 'Sưu Tập' }, { key: 'upgrade', label: 'Nâng Cấp' }, { key: 'pilot', label: 'Pilot' }], curTab, k => openModal('modal-achievements', k));
+    (curTab === 'all' ? state.achievements : state.achievements.filter(a => a.cat === curTab)).forEach(a => {
+      const cur = achProg(a), done = cur >= a.target, pct = Math.min(100, (cur / a.target) * 100);
+      const c = document.createElement('div'); c.className = 'card'; c.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+      c.innerHTML = `<div style="flex:1;"><b style="font-size:12px;">🏆 ${a.title}</b><div style="font-size:10px;color:#94a3b8;">${a.desc} (${Math.min(cur, a.target)}/${a.target})</div><div class="bar-bg" style="margin:4px 0;height:4px;"><div class="bar-fill" style="width:${pct}%;background:#fde047;"></div></div><div style="font-size:10px;color:#34d399;">+${a.reward} ${currLbl(a.curr)}</div></div>`;
+      const b = document.createElement('button');
+      if (a.claimed) { b.className = 'btn'; b.disabled = true; b.textContent = 'XONG'; }
+      else if (done) { b.className = 'btn btn-gold'; b.textContent = 'NHẬN'; b.onclick = () => { if (a.claimed) return; a.claimed = true; give(a.curr, a.reward); sfx.reward(); renderAch(); }; }
+      else { b.className = 'btn'; b.disabled = true; b.textContent = `${Math.floor(pct)}%`; }
+      c.appendChild(b); mBody.appendChild(c);
+    });
+  }
+
+  function renderEvents() {
+    mTitle.textContent = 'SỰ KIỆN VIP MỚI NHẤT'; mBody.innerHTML = '';
+    const now = Date.now();
+    VIP_EVENTS.filter(ev => (state.eventExpiries[ev.id] || 0) > now).forEach(ev => {
+      const rem = Math.max(0, state.eventExpiries[ev.id] - now), h = Math.floor(rem / 3600000), m = Math.floor((rem % 3600000) / 60000);
+      const c = document.createElement('div'); c.className = 'card active-border';
+      c.innerHTML = `<div style="display:flex;justify-content:space-between;"><b style="font-size:12px;color:#fde047;">👑 ${ev.name}</b><span style="font-size:9px;font-weight:800;color:#34d399;">${ev.badge} • ${h}h ${m}m</span></div><div style="font-size:10px;color:#38bdf8;margin:2px 0;">Thưởng: ${ev.rewardText}</div><div style="font-size:10px;color:#94a3b8;margin-bottom:6px;">${ev.desc}</div>`;
+      const b = document.createElement('button'); b.className = 'btn btn-gold'; b.style.width = '100%'; b.textContent = '▶ THAM GIA'; b.onclick = () => startBattle(ev.mode, ev.id);
+      c.appendChild(b); mBody.appendChild(c);
+    });
+  }
+
+  function renderBosses() {
+    mTitle.textContent = 'TỪ ĐIỂN 15 BOSS ĐỘC QUYỀN'; mBody.innerHTML = '';
+    BOSSES.forEach((b, i) => {
+      const c = document.createElement('div'); c.className = 'card'; c.style.cssText = 'display:flex;gap:9px;align-items:center;';
+      const mc = document.createElement('canvas'); mc.width = 62; mc.height = 62; mc.style.cssText = 'background:#030714;border-radius:9px;flex-shrink:0;'; drawBoss(mc.getContext('2d'), b, 31, 31, 22, 0.85, 1);
+      const info = document.createElement('div');
+      info.innerHTML = `<b style="font-size:12px;color:${b.color};">#${i+1} ${b.name} (${b.danger})</b><div style="font-size:10px;font-weight:800;color:#fde047;">${b.skillName}</div><div style="font-size:10px;color:#cbd5e1;">${b.skillDesc}</div><div style="font-size:10px;color:#94a3b8;">HP: ${b.hpBase.toLocaleString()} • Thưởng: +${b.reward}🪙</div>`;
+      c.append(mc, info); mBody.appendChild(c);
+    });
+  }
+
+  function renderStats() {
+    mTitle.textContent = 'THỐNG KÊ & KỶ LỤC 15 CHẾ ĐỘ'; mBody.innerHTML = '';
+    const lo = computeLoadout(), c = document.createElement('div'); c.className = 'card'; c.style.cssText = 'display:flex;flex-direction:column;gap:5px;font-size:11px;';
+    const rows = [
+      ['Lực chiến', lo.power.toLocaleString()],
+      ['Trang bị', `${lo.ship.name} Lv.${lo.shipLv} | ${lo.wep.name} Lv.${lo.wepLv}`],
+      ['Tổng diệt địch / Boss', `${state.stats.kills.toLocaleString()} / ${state.stats.bossKills.toLocaleString()}`],
+      ...GAME_MODES.map(m => [`${m.num}. ${m.vi}`, m.recLabel(state.modeRecords[m.id] || {})])
+    ];
+    rows.forEach(([k, v]) => {
+      const r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:3px;';
+      r.innerHTML = `<span style="color:#94a3b8;">${k}</span><b style="color:#fde047;">${v}</b>`; c.appendChild(r);
+    });
+    mBody.appendChild(c);
+  }
+
+  function renderSettings() {
+    mTitle.textContent = 'CÀI ĐẶT ÂM THANH & JSON'; mBody.innerHTML = ''; resetArmed = false;
+    const c = document.createElement('div'); c.className = 'card'; c.style.cssText = 'display:flex;flex-direction:column;gap:8px;font-size:12px;';
+    c.innerHTML = `<div style="display:flex;justify-content:space-between;"><span>Âm lượng Velvet Audio</span><b id="v-lbl">${Math.round(state.settings.volume * 100)}%</b></div><input id="v-rng" type="range" min="0" max="100" value="${Math.round(state.settings.volume * 100)}" style="width:100%;accent-color:#fbbf24;">`;
+    const mb = document.createElement('button'); mb.className = state.settings.muted ? 'btn btn-danger' : 'btn btn-success';
+    mb.textContent = state.settings.muted ? '🔇 ĐÃ TẮT TIẾNG (BẬT)' : '🔊 ĐANG BẬT TIẾNG (TẮT)';
+    mb.onclick = () => { sfx.unlock(); state.settings.muted = !state.settings.muted; sfx.muted = state.settings.muted; sfx.syncGain(); saveState(); renderSettings(); };
+    c.appendChild(mb);
+
+    const dRow = document.createElement('div'); dRow.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:5px;';
+    [['normal', 'Thường'], ['hard', 'Khó'], ['nightmare', 'Cực Khó']].forEach(([k, l]) => { const b = document.createElement('button'); b.className = state.settings.difficulty === k ? 'btn btn-gold' : 'btn'; b.textContent = l; b.onclick = () => { state.settings.difficulty = k; saveState(); renderSettings(); }; dRow.appendChild(b); });
+    c.appendChild(dRow);
+
+    const qRow = document.createElement('div'); qRow.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:5px;';
+    [['auto', 'Auto FPS'], ['high', 'Cao'], ['low', 'Tiết kiệm']].forEach(([k, l]) => { const b = document.createElement('button'); b.className = state.settings.quality === k ? 'btn btn-gold' : 'btn'; b.textContent = l; b.onclick = () => { state.settings.quality = k; lowQuality = k === 'low'; saveState(); renderSettings(); }; qRow.appendChild(b); });
+    c.appendChild(qRow);
+
+    const io = document.createElement('div'); io.className = 'card'; io.style.cssText = 'display:flex;flex-direction:column;gap:6px;';
+    io.innerHTML = `<b style="font-size:11px;color:#38bdf8;">💾 Xuất / Nhập JSON</b><textarea id="json-io" class="json-box" placeholder="Dán mã JSON lưu trữ..."></textarea>`;
+    const ioB = document.createElement('div'); ioB.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;';
+    const ex = document.createElement('button'); ex.className = 'btn'; ex.textContent = '📤 XUẤT';
+    ex.onclick = () => { const ta = document.getElementById('json-io'); ta.value = JSON.stringify(state); ta.select(); try { document.execCommand('copy'); } catch (_) {} toast('Đã xuất JSON!'); };
+    const im = document.createElement('button'); im.className = 'btn btn-gold'; im.textContent = '📥 NHẬP';
+    im.onclick = () => { try { const raw = document.getElementById('json-io').value.trim(); if (!raw) return; state = sanitizeSave(JSON.parse(raw)); sfx.volume = state.settings.volume; sfx.muted = state.settings.muted; sfx.syncGain(); saveState(); toast('Đã nhập dữ liệu!', '#34d399'); } catch (_) { toast('JSON lỗi!', '#f43f5e'); } };
+    const rst = document.createElement('button'); rst.className = 'btn btn-danger'; rst.textContent = '⚠️ ĐẶT LẠI DỮ LIỆU';
+    rst.onclick = () => { if (!resetArmed) { resetArmed = true; rst.textContent = '❗ BẤM LẦN NỮA ĐỂ XÓA'; return; } localStorage.removeItem(SAVE_KEY); state = createDefaultSave(); saveState(); renderSettings(); toast('Đã đặt lại!'); };
+    ioB.append(ex, im); io.append(ioB, rst); mBody.append(c, io);
+    document.getElementById('v-rng').oninput = e => { sfx.unlock(); const v = Number(e.target.value) / 100; state.settings.volume = v; sfx.volume = v; sfx.syncGain(); document.getElementById('v-lbl').textContent = `${e.target.value}%`; saveState(); };
+  }
+
+  /* ================= 9. LOBBY BINDINGS & LOOP ================= */
+  function syncLobbyUI() {
+    syncCurrencies();
+    const lo = computeLoadout();
+    const mInfo = GAME_MODES.find(m => m.id === state.selectedMode) || GAME_MODES[0];
+    document.getElementById('lobby-power').textContent = lo.power.toLocaleString();
+    document.getElementById('menu-camp-stage').textContent = `${state.campaignUnlocked}/100`;
+    document.getElementById('menu-highscore').textContent = state.stats.highScore.toLocaleString();
+    document.getElementById('lobby-mode-name').textContent = mInfo.vi.toUpperCase();
+    document.getElementById('btn-stage-num').textContent = state.selectedMode === 'classic' ? `MÀN ${state.campaignSelected}` : mInfo.vi.toUpperCase();
+    document.getElementById('menu-ship-pill').textContent = `${lo.ship.name.toUpperCase()} LV.${lo.shipLv} • ${lo.wep.name} • ↺`;
+    document.getElementById('btn-quick-mute').textContent = state.settings.muted ? '🔇' : '🔊';
+    document.getElementById('badge-missions').classList.toggle('hidden', !state.missions.some(m => !m.claimed && m.progress >= m.target));
+    document.getElementById('badge-ach').classList.toggle('hidden', !state.achievements.some(a => !a.claimed && achProg(a) >= a.target));
+    document.getElementById('badge-checkin').classList.toggle('hidden', state.lastDailyVipDate === todayKey());
+    document.getElementById('rail-spin-tag').textContent = state.lastFreeSpinDate !== todayKey() ? 'FREE' : '100💎';
+  }
+
+  function doCheckin() {
+    sfx.unlock();
+    if (state.lastDailyVipDate === todayKey()) { toast('Hôm nay đã nhận Điểm Danh VIP!', '#fbbf24'); return; }
+    state.lastDailyVipDate = todayKey();
+    give('gold', 3000); give('diamond', 80); give('crystal', 20); give('token', 15);
+    sfx.win(); toast('👑 Điểm danh: +3k🪙 +80💎 +20🔮 +15🎖️', '#34d399'); saveState();
+  }
+
+  function cycleUnlockedShip() {
+    sfx.unlock();
+    if (state.unlockedShips.length <= 1) { toast('Mở thêm tàu tại Kho Tàu!', '#38bdf8'); return; }
+    const idx = state.unlockedShips.indexOf(state.selectedShip);
+    state.selectedShip = state.unlockedShips[(idx + 1) % state.unlockedShips.length];
+    sfx.click(); saveState();
+  }
+
+  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { sfx.unlock(); openModal(b.getAttribute('data-open')); }));
+  document.getElementById('btn-close-dyn').addEventListener('click', () => { sfx.click(); modal.classList.add('hidden'); syncLobbyUI(); });
+  document.getElementById('btn-quick-mute').addEventListener('click', () => { sfx.unlock(); state.settings.muted = !state.settings.muted; sfx.muted = state.settings.muted; sfx.syncGain(); if (!sfx.muted) sfx.click(); saveState(); });
+  document.getElementById('rail-checkin-btn').addEventListener('click', doCheckin);
+  document.getElementById('rail-training-btn').addEventListener('click', () => startBattle('training'));
+  document.getElementById('shipStageTap').addEventListener('click', cycleUnlockedShip);
+  document.getElementById('menu-ship-pill').addEventListener('click', cycleUnlockedShip);
+  document.getElementById('btn-quick-play').addEventListener('click', () => startBattle(state.selectedMode || 'classic'));
+  document.getElementById('btn-pause').addEventListener('click', togglePause);
+  document.getElementById('btn-resume').addEventListener('click', togglePause);
+  document.getElementById('btn-restart-match').addEventListener('click', () => startBattle(activeMode, activeEventId));
+  document.getElementById('btn-exit-menu').addEventListener('click', returnLobby);
+  document.getElementById('btn-end-home').addEventListener('click', returnLobby);
+  document.getElementById('btn-reset-dps').addEventListener('click', () => { match.dpsWin = 0; match.dpsT = 0; match.dps = 0; match.trainTotal = 0; });
+  [0, 1, 2].forEach(i => document.getElementById(`hud-skill-${i}`).addEventListener('click', () => useSkill(i)));
+
+  let lastT = performance.now(), fCnt = 0, fTimer = 0;
+  const stageTapEl = document.getElementById('shipStageTap');
+  const stageCtx = stageTapEl.getContext('2d');
+
+  function syncStageCanvasSize() {
+    const rect = stageTapEl.getBoundingClientRect();
+    const target = Math.max(126, Math.min(220, Math.round(rect.width || 138)));
+    if (stageTapEl.width !== target || stageTapEl.height !== target) { stageTapEl.width = target; stageTapEl.height = target; }
+  }
+  window.addEventListener('resize', syncStageCanvasSize); syncStageCanvasSize();
+
+  function loop(now) {
+    const raw = (now - lastT) / 1000; lastT = now;
+    const dt = Math.min(0.05, Math.max(0.001, raw));
+    fCnt++; fTimer += raw;
+    if (fTimer >= 0.6) {
+      fpsSmooth = fpsSmooth * 0.7 + (fCnt / fTimer) * 0.3; fCnt = 0; fTimer = 0;
+      const rf = Math.round(fpsSmooth);
+      const fe = document.getElementById('fps-indicator'); if (fe) fe.textContent = `${rf} FPS`;
+      if (state.settings.quality === 'auto') lowQuality = rf < 38;
+    }
+    if (runState === 'PLAYING') updateBattle(dt);
+    renderFrame(dt, now);
+    if (runState === 'MENU') {
+      const sz = stageTapEl.width, mid = sz * 0.5, sc = (sz / 140) * 1.55;
+      stageCtx.clearRect(0, 0, sz, sz);
+      drawShip(stageCtx, computeLoadout().ship, mid, mid + 4 + Math.sin(now * 0.004) * (5 * sz / 140), sc, now);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  sfx.volume = state.settings.volume; sfx.muted = state.settings.muted; lowQuality = state.settings.quality === 'low';
+  syncLobbyUI(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
